@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      */
@@ -13,6 +12,13 @@ return new class extends Migration
     {
         Schema::create('bookings', function (Blueprint $table) {
             $table->id();
+            $table->string('book_code')->unique();
+            $table->dateTime('booked_at');
+            $table->string('status')->default('pending');
+            $table->unsignedInteger('total_amount');
+            $table->foreignId('user_id')->constrained('users')->restrictOnDelete();
+            $table->foreignId('trip_id')->constrained('trips')->restrictOnDelete();
+            $table->foreignId('payment_method_id')->constrained('payment_methods')->restrictOnDelete();
             $table->timestamps();
         });
     }

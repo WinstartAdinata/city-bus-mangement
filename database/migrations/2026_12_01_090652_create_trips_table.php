@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      */
@@ -13,6 +12,12 @@ return new class extends Migration
     {
         Schema::create('trips', function (Blueprint $table) {
             $table->id();
+            $table->string('code')->unique();
+            $table->dateTime('departure_at');
+            $table->dateTime('arrival_at');
+            $table->unsignedSmallInteger('duration_minutes');
+            $table->foreignId('route_id')->constrained('routes')->restrictOnDelete();
+            $table->foreignId('bus_id')->constrained('buses')->restrictOnDelete();
             $table->timestamps();
         });
     }

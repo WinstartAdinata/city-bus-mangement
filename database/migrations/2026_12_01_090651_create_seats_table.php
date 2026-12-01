@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      */
@@ -13,7 +12,14 @@ return new class extends Migration
     {
         Schema::create('seats', function (Blueprint $table) {
             $table->id();
+            $table->string('code', 25)->unique();
+            $table->string('deck')->default('lower');
+            $table->string('class');
+            $table->unsignedInteger('price')->default(0);
+            $table->foreignId('bus_id')->constrained('buses')->cascadeOnDelete();
             $table->timestamps();
+
+            $table->unique(['bus_id', 'seat_code']);
         });
     }
 
