@@ -10,8 +10,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Booking extends Model
 {
-    public $timestamps = false;
-
     protected $fillable = [
         'book_code',
         'user_id',

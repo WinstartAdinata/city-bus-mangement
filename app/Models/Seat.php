@@ -6,13 +6,10 @@ use App\Enums\SeatClass;
 use App\Enums\SeatDeck;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Seat extends Model
 {
-    public $timestamps = false;
-
-    protected $fillable = ['bus_id', 'seat_code', 'deck', 'seat_class', 'price'];
+    protected $fillable = ['bus_id', 'seat_code', 'deck', 'seat_class_id', 'row_number', 'column_number', 'price'];
 
     protected function casts(): array
     {
@@ -27,8 +24,8 @@ class Seat extends Model
         return $this->belongsTo(Bus::class);
     }
 
-    public function bookingPassengers(): HasMany
+    public function seatClass(): BelongsTo
     {
-        return $this->hasMany(BookingPassenger::class);
+        return $this->belongsTo(SeatClass::class);
     }
 }

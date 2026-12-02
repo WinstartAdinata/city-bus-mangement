@@ -10,12 +10,10 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        Schema::create('invoices', function (Blueprint $table) {
+        Schema::create('seat_classes', function (Blueprint $table) {
             $table->id();
-            $table->dateTime('issued_at');
-            $table->unsignedInteger('total_amount');
-            $table->string('invoice_no')->unique();
-            $table->foreignId('booking_id')->unique()->constrained('bookings')->cascadeOnDelete();
+            $table->string('name')->unique();
+            $table->unsignedTinyInteger('child_discount_percent')->default(0);
             $table->timestamps();
         });
     }
@@ -25,6 +23,6 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::dropIfExists('invoices');
+        Schema::dropIfExists('seat_classes');
     }
 };

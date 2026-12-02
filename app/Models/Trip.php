@@ -8,8 +8,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Trip extends Model
 {
-    public $timestamps = false;
-
     protected $fillable = [
         'trip_code',
         'route_id',

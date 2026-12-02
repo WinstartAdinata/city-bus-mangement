@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\SeatClass;
 use App\Enums\SeatDeck;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -16,7 +15,7 @@ return new class extends Migration {
             $table->id();
             $table->string('seat_code', 25)->unique();
             $table->string('deck')->default(SeatDeck::Lower->value);
-            $table->string('seat_class')->default(SeatClass::Standard->value);
+            $table->string('seat_class')->default('standard');
             $table->unsignedInteger('price')->default(0);
             $table->foreignId('bus_id')->constrained('buses')->cascadeOnDelete();
             $table->timestamps();

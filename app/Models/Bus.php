@@ -8,8 +8,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Bus extends Model
 {
-    public $timestamps = false;
-
     protected $fillable = [
         'code',
         'name',

@@ -7,8 +7,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PaymentMethod extends Model
 {
-    public $timestamps = false;
-
     protected $fillable = ['name', 'status'];
 
     protected function casts(): array

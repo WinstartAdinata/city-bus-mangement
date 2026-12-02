@@ -8,8 +8,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Route extends Model
 {
-    public $timestamps = false;
-
     protected $fillable = ['origin_city_id', 'destination_city_id', 'distance_km'];
 
     public function origin(): BelongsTo

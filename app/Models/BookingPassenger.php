@@ -9,8 +9,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BookingPassenger extends Model
 {
-    public $timestamps = false;
-
     protected $fillable = [
         'booking_id', 'trip_id', 'seat_id',
         'firstname', 'lastname', 'birth_date',
