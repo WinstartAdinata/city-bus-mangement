@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\SeatClass;
 use App\Enums\SeatDeck;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,7 +14,6 @@ class Seat extends Model
     {
         return [
             'deck' => SeatDeck::class,
-            'seat_class' => SeatClass::class,
         ];
     }
 
