@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+abstract class BaseRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function messages(): array
+    {
+        return [
+            'required' => __('messages.validation.required'),
+            'email' => __('messages.validation.email'),
+            'min' => __('messages.validation.min'),
+            'max' => __('messages.validation.max'),
+            'numeric' => __('messages.validation.numeric'),
+            'integer' => __('messages.validation.integer'),
+            'confirmed' => __('messages.validation.confirmed'),
+        ];
+    }
+}
