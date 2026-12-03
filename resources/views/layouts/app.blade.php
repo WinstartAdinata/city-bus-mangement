@@ -1,37 +1,20 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+@extends('layouts.template')
+@section('content')
+    <div x-data="{ sidebarOpen: true }" class="min-h-screen">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        @include('components.navbar')
 
-    <title>
-        @yield('title', 'City Bus Management')
-    </title>
+        <div class="flex min-h-[calc(100vh-64px)]">
 
-    <link rel="icon" type="image/png" href="{{ asset('images/icon2.png') }}">
+            @include('components.sidebar')
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+            <main class="min-w-0 flex-1 p-7">
+                @yield('content')
+            </main>
 
-    @stack('styles')
-</head>
+        </div>
 
-<body class="min-h-screen bg-slate-50">
-
-    @include('layouts.header')
-
-    <div class="flex">
-        @auth
-            @include('layouts.sidebar')
-        @endauth
-
-        <main class="flex-1 p-6">
-            @yield('content')
-        </main>
     </div>
 
     @stack('scripts')
-
-</body>
-
-</html>
+@endsection
