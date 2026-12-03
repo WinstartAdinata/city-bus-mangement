@@ -10,9 +10,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class BookingPassenger extends Model
 {
     protected $fillable = [
-        'booking_id', 'trip_id', 'seat_id',
-        'firstname', 'lastname', 'birth_date',
-        'phone', 'id_number', 'gender', 'passenger_type',
+        'booking_id',
+        'trip_id',
+        'seat_id',
+        'firstname',
+        'lastname',
+        'birth_date',
+        'phone',
+        'id_number',
+        'gender',
+        'passenger_type',
     ];
 
     protected function casts(): array
@@ -22,6 +29,14 @@ class BookingPassenger extends Model
             'gender' => Gender::class,
             'passenger_type' => PassengerType::class,
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (BookingPassenger $p) {
+            $p->seat_code = $p->seat->seat_code;
+            $p->seat_class_name = $p->seat->seatClass->name;
+        });
     }
 
     public function booking(): BelongsTo

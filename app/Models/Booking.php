@@ -6,7 +6,6 @@ use App\Enums\BookingStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Booking extends Model
 {
@@ -28,6 +27,14 @@ class Booking extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::creating(function (Booking $b) {
+            $b->booker_name = $b->user->firstname . ' ' . $b->user->lastname;
+            $b->payment_method_name = $b->paymentMethod->name;
+        });
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -46,10 +53,5 @@ class Booking extends Model
     public function passengers(): HasMany
     {
         return $this->hasMany(BookingPassenger::class);
-    }
-
-    public function invoice(): HasOne
-    {
-        return $this->hasOne(Invoice::class);
     }
 }
