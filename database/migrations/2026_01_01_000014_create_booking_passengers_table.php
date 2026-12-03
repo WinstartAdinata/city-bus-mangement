@@ -23,6 +23,13 @@ return new class extends Migration {
             $table->foreignId('trip_id')->constrained('trips')->restrictOnDelete();
             $table->foreignId('seat_id')->constrained('seats')->restrictOnDelete();
 
+            // snapshot
+            $table->string('seat_code');
+            $table->string('seat_class_name');
+            $table->unsignedInteger('passenger_price');
+
+            $table->timestamps();
+
             $table->unique(['trip_id', 'seat_id']);
         });
     }

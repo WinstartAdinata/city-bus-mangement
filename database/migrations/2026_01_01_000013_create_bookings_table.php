@@ -20,6 +20,11 @@ return new class extends Migration {
             $table->foreignId('user_id')->constrained('users')->restrictOnDelete();
             $table->foreignId('trip_id')->constrained('trips')->restrictOnDelete();
             $table->foreignId('payment_method_id')->constrained('payment_methods')->restrictOnDelete();
+
+            // snapshot
+            $table->string('booker_name');
+            $table->string('payment_method_name');
+
             $table->timestamps();
         });
     }
