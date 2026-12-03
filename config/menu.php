@@ -50,12 +50,6 @@ return [
         'roles' => ['user'],
     ],
     [
-        'label' => 'Change Password',
-        'route' => 'password.edit',
-        'icon' => '⚙',
-        'roles' => ['admin', 'user'],
-    ],
-    [
         'label' => 'Account Management',
         'route' => 'accounts.index',
         'icon' => '♙',
