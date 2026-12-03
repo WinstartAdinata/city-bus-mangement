@@ -24,8 +24,8 @@ class BusSeeder extends Seeder
                 'bus_code' => 'BUS001',
                 'name' => 'Nusantara Jaya',
                 'brand' => 'Mercedes-Benz',
-                'type' => 'Besar',
-                'color' => 'Biru',
+                'type' => 'Big',
+                'color' => 'Blue',
                 'plate_number' => 'B 1234 CD',
                 'decks' => ['lower' => [8, 4]]
             ],
@@ -34,7 +34,7 @@ class BusSeeder extends Seeder
                 'name' => 'Sinar Jaya',
                 'brand' => 'Scania',
                 'type' => 'Double Decker',
-                'color' => 'Merah',
+                'color' => 'Red',
                 'plate_number' => 'B 5678 EF',
                 'decks' => ['lower' => [6, 4], 'upper' => [3, 4]]
             ],
@@ -42,8 +42,8 @@ class BusSeeder extends Seeder
                 'bus_code' => 'BUS003',
                 'name' => 'Dharma Trans',
                 'brand' => 'Hino',
-                'type' => 'Kecil',
-                'color' => 'Putih',
+                'type' => 'Small',
+                'color' => 'White',
                 'plate_number' => 'B 9012 GH',
                 'decks' => ['lower' => [5, 4]]
             ],

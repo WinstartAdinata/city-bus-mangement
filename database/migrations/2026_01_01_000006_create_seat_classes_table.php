@@ -13,6 +13,7 @@ return new class extends Migration {
         Schema::create('seat_classes', function (Blueprint $table) {
             $table->id();
             $table->string('name')->unique();
+            $table->unsignedInteger('price');
             $table->unsignedTinyInteger('child_discount_percent')->default(0);
             $table->timestamps();
         });

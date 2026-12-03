@@ -13,9 +13,9 @@ return new class extends Migration {
     {
         Schema::create('seats', function (Blueprint $table) {
             $table->id();
-            $table->string('seat_code', 25)->unique();
+            $table->string('seat_code', 25);
             $table->string('deck')->default(SeatDeck::Lower->value);
-            $table->string('seat_class')->default('standard');
+            $table->foreignId('seat_class_id')->constrained('seat_classes');
             $table->unsignedInteger('price')->default(0);
             $table->foreignId('bus_id')->constrained('buses')->cascadeOnDelete();
             $table->timestamps();

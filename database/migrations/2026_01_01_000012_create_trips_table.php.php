@@ -15,7 +15,7 @@ return new class extends Migration {
             $table->string('trip_code')->unique();
             $table->dateTime('departure_at');
             $table->dateTime('arrival_at');
-            $table->unsignedSmallInteger('duration_minutes');
+            $table->unsignedSmallInteger('duration');
             $table->foreignId('route_id')->constrained('routes')->restrictOnDelete();
             $table->foreignId('bus_id')->constrained('buses')->restrictOnDelete();
 
