@@ -9,7 +9,7 @@
         @yield('title', 'City Bus Management')
     </title>
 
-    <link rel="icon" type="image/png" href="{{ asset('images/icon.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/icon2.png') }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
