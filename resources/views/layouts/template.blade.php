@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
     <meta charset="UTF-8">
@@ -21,17 +21,14 @@
         {{-- Navbar --}}
         @include('components.navbar')
 
-        <div class="flex min-h-[calc(100vh-64px)]">
+        {{-- Sidebar --}}
+        @include('components.sidebar')
 
-            {{-- Sidebar --}}
-            @include('components.sidebar')
-
-            {{-- Main Content --}}
-            <main class="min-w-0 flex-1 bg-slate-50 p-7">
-                @yield('content')
-            </main>
-
-        </div>
+        {{-- Main Content --}}
+        <main :class="sidebarOpen ? 'ml-60' : 'ml-0'"
+            class="min-h-[calc(100vh-64px)] min-w-0 bg-slate-50 p-7 transition-all duration-300 ease-in-out">
+            @yield('content')
+        </main>
 
     </div>
 

@@ -29,6 +29,34 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard.index');
 
+    // Fleet Management
+    Route::view('/fleet', 'fleet.index')
+        ->name('fleet.index');
+
+    // Route Management
+    Route::view('/routes', 'routes.index')
+        ->name('routes.index');
+
+    // Schedule Trip
+    Route::view('/trips', 'trips.index')
+        ->name('trips.index');
+
+    // Price Management
+    Route::view('/prices', 'prices.index')
+        ->name('prices.index');
+
+    // Payment Methods
+    Route::view('/payment-methods', 'payment-methods.index')
+        ->name('payment-methods.index');
+
+    // Booking
+    Route::view('/bookings', 'bookings.index')
+        ->name('bookings.index');
+
+    // Transaction Report
+    Route::view('/reports', 'reports.index')
+        ->name('reports.index');
+
     // Account Management
     Route::resource('accounts', AccountController::class);
 

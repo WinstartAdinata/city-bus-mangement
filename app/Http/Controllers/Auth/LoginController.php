@@ -21,6 +21,10 @@ class LoginController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
+            if (auth()->user()->role->name === 'admin') {
+                return redirect()->intended(route('accounts.index'));
+            }
+
             return redirect()->intended(route('dashboard.index'));
         }
 

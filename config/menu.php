@@ -3,7 +3,7 @@
 return [
     [
         'label' => 'messages.menu.dashboard',
-        'route' => 'dashboard',
+        'route' => 'dashboard.index',
         'icon' => '▦',
         'roles' => ['user'],
     ],
@@ -57,7 +57,7 @@ return [
     ],
     [
         'label' => 'messages.menu.change_password',
-        'route' => 'accounts.password.edit',
+        'route' => 'password.edit',
         'icon' => '🔒︎',
         'roles' => ['user'],
     ],
