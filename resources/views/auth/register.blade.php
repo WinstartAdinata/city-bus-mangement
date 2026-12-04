@@ -1,4 +1,4 @@
-@extends('layouts.template')
+@extends('layouts.guest')
 
 @section('content')
     <div class="relative flex min-h-screen items-center justify-center p-4">

@@ -3,6 +3,8 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\PasswordController;
 use Illuminate\Support\Facades\Route;
 
 // Guest Routes
@@ -22,10 +24,22 @@ Route::middleware('guest')->group(function () {
 
 // Authenticated Routes
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])
-        ->name('dashboard.index')
-        ->middleware('auth');
 
+    // Dashboard
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('dashboard.index');
+
+    // Account Management
+    Route::resource('accounts', AccountController::class);
+
+    // User Change Password
+    Route::get('/change-password', [PasswordController::class, 'edit'])
+        ->name('password.edit');
+
+    Route::put('/change-password', [PasswordController::class, 'update'])
+        ->name('password.update');
+
+    // Logout
     Route::post('/logout', [LoginController::class, 'destroy'])
         ->name('logout');
 });

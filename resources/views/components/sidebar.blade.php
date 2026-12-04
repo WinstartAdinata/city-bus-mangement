@@ -28,7 +28,7 @@
                         <span>{{ __($menu['label']) }}</span>
                     </button>
                 @else
-                    <a href="#"
+                    <a href="{{ route($menu['route']) }}"
                         class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition
                             {{ request()->routeIs($menu['route']) ? 'bg-white font-semibold text-blue-950' : 'text-blue-100 hover:bg-blue-900' }}">
 

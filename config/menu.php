@@ -59,7 +59,7 @@ return [
         'label' => 'messages.menu.change_password',
         'route' => 'accounts.password.edit',
         'icon' => '🔒︎',
-        'roles' => ['admin'],
+        'roles' => ['user'],
     ],
     [
         'label' => 'messages.menu.logout',
