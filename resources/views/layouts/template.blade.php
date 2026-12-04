@@ -18,6 +18,8 @@
 
     @yield('content')
 
+    <x-modal />
+
     @stack('scripts')
 </body>
 

@@ -23,4 +23,21 @@ return [
         'max_value' => 'Nilai maksimal adalah :max.',
         'confirmed' => 'Konfirmasi tidak sesuai.',
     ],
+
+    'menu' => [
+        'dashboard' => 'Dasbor',
+        'fleet_management' => 'Manajemen Armada',
+        'route_management' => 'Manajemen Rute',
+        'schedule_trip' => 'Jadwal & Perjalanan',
+        'price_management' => 'Manajemen Harga',
+        'payment_methods' => 'Metode Pembayaran',
+        'booking' => 'Pemesanan',
+        'transaction_report' => 'Laporan Transaksi',
+        'account_management' => 'Manajemen Akun',
+        'change_password' => 'Ubah Password',
+        'logout' => 'Keluar',
+        'logout_title' => 'Konfirmasi Keluar',
+        'logout_confirmation' => 'Apakah kamu yakin ingin keluar dari akun?',
+        'cancel' => 'Batal',
+    ],
 ];
