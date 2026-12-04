@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\PasswordController;
+use App\Http\Controllers\RouteController;
 use Illuminate\Support\Facades\Route;
 
 // Guest Routes
@@ -34,10 +35,10 @@ Route::middleware('auth')->group(function () {
         ->name('fleet.index');
 
     // Route Management
-    Route::view('/routes', 'routes.index')
-        ->name('routes.index');
+    Route::resource('routes', RouteController::class)
+        ->except('show');
 
-    // Schedule Trip
+    // Schedule & Trip
     Route::view('/trips', 'trips.index')
         ->name('trips.index');
 
@@ -60,7 +61,7 @@ Route::middleware('auth')->group(function () {
     // Account Management
     Route::resource('accounts', AccountController::class);
 
-    // User Change Password
+    // Change Password
     Route::get('/change-password', [PasswordController::class, 'edit'])
         ->name('password.edit');
 
