@@ -6,19 +6,16 @@ use App\Http\Requests\Account\StoreAccountRequest;
 use App\Http\Requests\Account\UpdateAccountRequest;
 use App\Models\Role;
 use App\Models\User;
-use Illuminate\Support\Facades\Hash;
+use App\Services\Account\CreateAccountService;
+use App\Services\Account\DeleteAccountService;
+use App\Services\Account\GetAccountListService;
+use App\Services\Account\UpdateAccountService;
 
 class AccountController extends Controller
 {
-    public function index()
+    public function index(GetAccountListService $service)
     {
-        $users = User::query()
-            ->select('users.*')
-            ->join('roles', 'roles.id', '=', 'users.role_id')
-            ->with('role')
-            ->orderBy('roles.name', 'asc')
-            ->orderBy('users.updated_at', 'desc')
-            ->paginate(10);
+        $users = $service->execute();
 
         return view('account.index', compact('users'));
     }
@@ -30,16 +27,14 @@ class AccountController extends Controller
         return view('account.create', compact('roles'));
     }
 
-    public function store(StoreAccountRequest $request)
-    {
-        $data = $request->validated();
-
-        $data['password'] = Hash::make($data['password']);
-
-        User::create($data);
+    public function store(
+        StoreAccountRequest $request,
+        CreateAccountService $service
+    ) {
+        $service->execute($request->validated());
 
         return redirect()->route('accounts.index')
-            ->with('success', 'Account created successfully.');
+            ->with('success', __('messages.account.created'));
     }
 
     public function edit(User $account)
@@ -49,32 +44,29 @@ class AccountController extends Controller
         return view('account.edit', compact('account', 'roles'));
     }
 
-    public function update(UpdateAccountRequest $request, User $account)
-    {
-        $data = $request->validated();
-
-        if (!empty($data['password'])) {
-            $data['password'] = Hash::make($data['password']);
-        } else {
-            unset($data['password']);
-        }
-
-        $account->update($data);
+    public function update(
+        UpdateAccountRequest $request,
+        User $account,
+        UpdateAccountService $service
+    ) {
+        $service->execute($account, $request->validated());
 
         return redirect()->route('accounts.index')
-            ->with('success', 'Account updated successfully.');
+            ->with('success', __('messages.account.updated'));
     }
 
-    public function destroy(User $account)
-    {
+    public function destroy(
+        User $account,
+        DeleteAccountService $service
+    ) {
         if ($account->id === auth()->id()) {
             return redirect()->route('accounts.index')
-                ->with('error', 'You cannot delete your own account.');
+                ->with('error', __('messages.account.delete_self'));
         }
 
-        $account->delete();
+        $service->execute($account);
 
         return redirect()->route('accounts.index')
-            ->with('success', 'Account deleted successfully.');
+            ->with('success', __('messages.account.deleted'));
     }
 }
