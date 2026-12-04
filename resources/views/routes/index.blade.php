@@ -1,71 +1,79 @@
-
 @extends('layouts.template')
 
 @section('content')
-    <div class="space-y-6">
-        <x-table
-            :title="__('messages.route.title')"
-            :description="__('messages.route.description')"
-            addRoute="routes.create"
-            :addLabel="__('messages.route.add')"
-            :isEmpty="$routes->isEmpty()"
-            :emptyMessage="__('messages.route.empty')"
-            :colspan="5"
-        >
-            <x-slot name="head">
-                <th class="w-16 px-5 py-3">{{ __('messages.route.number') }}</th>
-                <th class="px-5 py-3">{{ __('messages.route.origin') }}</th>
-                <th class="px-5 py-3">{{ __('messages.route.destination') }}</th>
-                <th class="px-5 py-3">{{ __('messages.route.distance') }}</th>
-                <th class="px-5 py-3 text-center">{{ __('messages.route.action') }}</th>
-            </x-slot>
+    <x-table :title="__('messages.route.title')" :description="__('messages.route.description')" add-route="routes.create" :add-label="__('messages.route.add')" :empty-message="__('messages.route.empty')"
+        :is-empty="$routes->isEmpty()" :colspan="5">
+        <x-slot:head>
+            <th class="w-[6%] px-6 py-4 font-semibold">
+                {{ __('messages.route.number') }}
+            </th>
 
-            <x-slot name="body">
-                @foreach ($routes as $route)
-                    <tr>
-                        <td class="px-5 py-4">
-                            {{ $routes->firstItem() + $loop->index }}
-                        </td>
+            <th class="w-[27%] px-6 py-4 font-semibold">
+                {{ __('messages.route.origin') }}
+            </th>
 
-                        <td class="px-5 py-4 font-medium text-gray-800">
-                            {{ $route->origin->name }}
-                        </td>
+            <th class="w-[27%] px-6 py-4 font-semibold">
+                {{ __('messages.route.destination') }}
+            </th>
 
-                        <td class="px-5 py-4 font-medium text-gray-800">
-                            {{ $route->destination->name }}
-                        </td>
+            <th class="w-[15%] px-6 py-4 font-semibold">
+                {{ __('messages.route.distance') }}
+            </th>
 
-                        <td class="px-5 py-4">
-                            {{ number_format($route->distance_km) }} km
-                        </td>
+            <th class="w-[25%] px-6 py-4 text-center font-semibold">
+                {{ __('messages.route.action') }}
+            </th>
+        </x-slot:head>
 
-                        <td class="px-5 py-4">
-                            <div class="flex items-center justify-center gap-2">
-                                <a href="{{ route('routes.edit', $route) }}"
-                                    class="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100">
-                                    {{ __('messages.route.edit') }}
-                                </a>
+        <x-slot:body>
+            @foreach ($routes as $route)
+                <tr class="transition hover:bg-gray-50">
+                    <td class="truncate px-6 py-4">
+                        {{ $routes->firstItem() + $loop->index }}
+                    </td>
 
-                                <form action="{{ route('routes.destroy', $route) }}"
-                                    method="POST"
-                                    onsubmit="return confirm(@js(__('messages.route.delete_confirmation')))">
-                                    @csrf
-                                    @method('DELETE')
+                    <td class="truncate px-6 py-4 font-medium text-gray-800" title="{{ $route->origin->name }}">
+                        {{ $route->origin->name }}
+                    </td>
 
-                                    <button type="submit"
-                                        class="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100">
-                                        {{ __('messages.route.delete') }}
-                                    </button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                @endforeach
-            </x-slot>
+                    <td class="truncate px-6 py-4 font-medium text-gray-800" title="{{ $route->destination->name }}">
+                        {{ $route->destination->name }}
+                    </td>
 
-            <x-slot name="pagination">
-                {{ $routes->links() }}
-            </x-slot>
-        </x-table>
-    </div>
+                    <td class="truncate px-6 py-4">
+                        {{ number_format($route->distance_km) }} KM
+                    </td>
+
+                    <td class="px-6 py-4">
+                        <div class="flex items-center justify-center gap-2">
+                            <a href="{{ route('routes.edit', $route) }}"
+                                class="shrink-0 rounded-lg bg-yellow-50 px-3 py-2 text-sm font-medium text-yellow-700 hover:bg-yellow-100">
+                                {{ __('messages.route.edit') }}
+                            </a>
+
+                            <button type="button"
+                                @click="$dispatch('open-confirmation', {
+                                    title: @js(__('messages.route.delete_title')),
+                                    message: @js(__('messages.route.delete_confirmation')),
+                                    formId: 'delete-route-{{ $route->id }}'
+                                })"
+                                class="shrink-0 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-100">
+                                {{ __('messages.route.delete') }}
+                            </button>
+
+                            <form id="delete-route-{{ $route->id }}" action="{{ route('routes.destroy', $route) }}"
+                                method="POST" class="hidden">
+                                @csrf
+                                @method('DELETE')
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            @endforeach
+        </x-slot:body>
+
+        <x-slot:pagination>
+            {{ $routes->links() }}
+        </x-slot:pagination>
+    </x-table>
 @endsection
