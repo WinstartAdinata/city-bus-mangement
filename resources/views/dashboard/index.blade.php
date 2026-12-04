@@ -13,11 +13,11 @@
 
                 <div>
                     <h1 class="text-2xl font-bold text-slate-800">
-                        Dashboard
+                        {{ __('messages.dashboard.title') }}
                     </h1>
 
                     <p class="mt-1 text-sm text-slate-500">
-                        Overview of your bus management system.
+                        {{ __('messages.dashboard.subtitle') }}
                     </p>
                 </div>
 
@@ -25,28 +25,40 @@
                 <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
 
                     <div class="rounded-xl bg-white p-6 shadow-sm">
-                        <p class="text-sm text-slate-500">Total Bus</p>
+                        <p class="text-sm text-slate-500">
+                            {{ __('messages.dashboard.total_bus') }}
+                        </p>
+
                         <p class="mt-2 text-3xl font-bold text-slate-800">
                             {{ number_format($dashboard['totalBuses']) }}
                         </p>
                     </div>
 
                     <div class="rounded-xl bg-white p-6 shadow-sm">
-                        <p class="text-sm text-slate-500">Total Booking</p>
+                        <p class="text-sm text-slate-500">
+                            {{ __('messages.dashboard.total_booking') }}
+                        </p>
+
                         <p class="mt-2 text-3xl font-bold text-slate-800">
                             {{ number_format($dashboard['totalBookings']) }}
                         </p>
                     </div>
 
                     <div class="rounded-xl bg-white p-6 shadow-sm">
-                        <p class="text-sm text-slate-500">Total Passengers</p>
+                        <p class="text-sm text-slate-500">
+                            {{ __('messages.dashboard.total_passengers') }}
+                        </p>
+
                         <p class="mt-2 text-3xl font-bold text-slate-800">
                             {{ number_format($dashboard['totalPassengers']) }}
                         </p>
                     </div>
 
                     <div class="rounded-xl bg-white p-6 shadow-sm">
-                        <p class="text-sm text-slate-500">Total Revenue</p>
+                        <p class="text-sm text-slate-500">
+                            {{ __('messages.dashboard.total_revenue') }}
+                        </p>
+
                         <p class="mt-2 text-3xl font-bold text-slate-800">
                             Rp {{ number_format($dashboard['totalRevenue'], 0, ',', '.') }}
                         </p>
@@ -60,7 +72,7 @@
                     {{-- Booking Trend --}}
                     <div class="rounded-xl bg-white p-6 shadow-sm">
                         <h2 class="text-lg font-semibold text-slate-800">
-                            Booking Trend
+                            {{ __('messages.dashboard.booking_trend') }}
                         </h2>
 
                         <div class="mt-5 h-72">
@@ -71,7 +83,7 @@
                     {{-- Booking Status --}}
                     <div class="rounded-xl bg-white p-6 shadow-sm">
                         <h2 class="text-lg font-semibold text-slate-800">
-                            Booking Status
+                            {{ __('messages.dashboard.booking_status') }}
                         </h2>
 
                         <div class="mt-5 h-72">
@@ -82,7 +94,7 @@
                     {{-- Revenue by Route --}}
                     <div class="rounded-xl bg-white p-6 shadow-sm xl:col-span-2">
                         <h2 class="text-lg font-semibold text-slate-800">
-                            Revenue by Route
+                            {{ __('messages.dashboard.revenue_by_route') }}
                         </h2>
 
                         <div class="mt-5 h-80">

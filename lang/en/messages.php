@@ -10,6 +10,20 @@ return [
         'password_placeholder' => 'Enter your password',
         'button' => 'Login',
         'failed' => 'The email or password is incorrect.',
+        'no_account' => "Don't have an account?",
+        'register_link' => 'Register now',
+        'register_title' => 'Create Account',
+        'register_subtitle' => 'Create your account to get started.',
+        'first_name' => 'First Name',
+        'last_name' => 'Last Name',
+        'username' => 'Username',
+        'phone' => 'Phone Number',
+        'address' => 'Address',
+        'password_confirmation' => 'Confirm Password',
+        'register_button' => 'Create Account',
+        'already_account' => 'Already have an account?',
+        'login_link' => 'Login here',
+        'registered' => 'Your account has been created successfully.',
     ],
 
     'validation' => [
@@ -22,7 +36,12 @@ return [
         'min_value' => 'Minimum value is :min.',
         'max_value' => 'Maximum value is :max.',
         'confirmed' => 'Confirmation does not match.',
+        'string' => 'This field must be text.',
+        'unique' => 'This value has already been taken.',
+        'alpha_dash' => 'Only letters, numbers, dashes, and underscores are allowed.',
+        'phone_format' => 'Phone number must contain numbers only.',
     ],
+
     'menu' => [
         'dashboard' => 'Dashboard',
         'fleet_management' => 'Fleet Management',
@@ -38,5 +57,17 @@ return [
         'logout_title' => 'Confirm Logout',
         'logout_confirmation' => 'Are you sure you want to log out?',
         'cancel' => 'Cancel',
+    ],
+
+    'dashboard' => [
+        'title' => 'Dashboard',
+        'subtitle' => 'Overview of your bus management system.',
+        'total_bus' => 'Total Bus',
+        'total_booking' => 'Total Booking',
+        'total_passengers' => 'Total Passengers',
+        'total_revenue' => 'Total Revenue',
+        'booking_trend' => 'Booking Trend',
+        'booking_status' => 'Booking Status',
+        'revenue_by_route' => 'Revenue by Route',
     ],
 ];

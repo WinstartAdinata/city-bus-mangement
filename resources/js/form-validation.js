@@ -1,5 +1,6 @@
-export default function formValidation() {
+export default function formValidation(messages = {}) {
     return {
+        messages,
         errors: {},
         touched: {},
 
@@ -11,19 +12,6 @@ export default function formValidation() {
                     this.validateField(input);
                 }
             });
-
-            // this.$el.addEventListener(
-            //     "blur",
-            //     (event) => {
-            //         const input = event.target;
-
-            //         if (input.dataset.rules) {
-            //             this.touched[input.name] = true;
-            //             this.validateField(input);
-            //         }
-            //     },
-            //     true,
-            // );
         },
 
         getRules(input) {
@@ -51,7 +39,11 @@ export default function formValidation() {
                 message = this.messages.email;
             } else if (value !== "" && rules.min && value.length < rules.min) {
                 message = this.messages.min.replace(":min", rules.min);
-            } else if (value.length > (rules.max ?? Infinity)) {
+            } else if (
+                value !== "" &&
+                rules.max !== undefined &&
+                value.length > rules.max
+            ) {
                 message = this.messages.max.replace(":max", rules.max);
             } else if (
                 value !== "" &&
@@ -84,10 +76,17 @@ export default function formValidation() {
                     rules.max_value,
                 );
             } else if (
+                value !== "" &&
                 rules.confirmed &&
                 value !== this.$refs[rules.confirmed]?.value
             ) {
                 message = this.messages.confirmed;
+            } else if (
+                value !== "" &&
+                rules.phone_format &&
+                !/^[0-9]+$/.test(value)
+            ) {
+                message = this.messages.phone_format;
             }
 
             this.errors[name] = message;

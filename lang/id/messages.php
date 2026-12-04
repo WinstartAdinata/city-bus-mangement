@@ -10,6 +10,20 @@ return [
         'password_placeholder' => 'Masukkan kata sandi Anda',
         'button' => 'Masuk',
         'failed' => 'Email atau password tidak sesuai.',
+        'no_account' => 'Belum punya akun?',
+        'register_link' => 'Daftar sekarang',
+        'register_title' => 'Buat Akun',
+        'register_subtitle' => 'Buat akun Anda untuk memulai.',
+        'first_name' => 'Nama Depan',
+        'last_name' => 'Nama Belakang',
+        'username' => 'Username',
+        'phone' => 'Nomor Telepon',
+        'address' => 'Alamat',
+        'password_confirmation' => 'Konfirmasi Password',
+        'register_button' => 'Daftar',
+        'already_account' => 'Sudah punya akun?',
+        'login_link' => 'Masuk di sini',
+        'registered' => 'Akun Anda berhasil dibuat.',
     ],
 
     'validation' => [
@@ -22,6 +36,10 @@ return [
         'min_value' => 'Nilai minimal adalah :min.',
         'max_value' => 'Nilai maksimal adalah :max.',
         'confirmed' => 'Konfirmasi tidak sesuai.',
+        'string' => 'Bagian ini harus berupa teks.',
+        'unique' => 'Data ini sudah digunakan.',
+        'alpha_dash' => 'Hanya huruf, angka, tanda hubung, dan garis bawah yang diperbolehkan.',
+        'phone_format' => 'Nomor telepon hanya boleh berisi angka.',
     ],
 
     'menu' => [
@@ -39,5 +57,17 @@ return [
         'logout_title' => 'Konfirmasi Keluar',
         'logout_confirmation' => 'Apakah kamu yakin ingin keluar dari akun?',
         'cancel' => 'Batal',
+    ],
+
+    'dashboard' => [
+        'title' => 'Dasbor',
+        'subtitle' => 'Ringkasan sistem manajemen bus Anda.',
+        'total_bus' => 'Total Bus',
+        'total_booking' => 'Total Pemesanan',
+        'total_passengers' => 'Total Penumpang',
+        'total_revenue' => 'Total Pendapatan',
+        'booking_trend' => 'Tren Pemesanan',
+        'booking_status' => 'Status Pemesanan',
+        'revenue_by_route' => 'Pendapatan Berdasarkan Rute',
     ],
 ];

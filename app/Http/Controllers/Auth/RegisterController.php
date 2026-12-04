@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\Role;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
 class RegisterController extends Controller
@@ -15,17 +15,11 @@ class RegisterController extends Controller
         return view('auth.register');
     }
 
-    public function store(Request $request)
+    public function store(RegisterRequest $request)
     {
-        $data = $request->validate([
-            'firstname' => 'required|string|max:100',
-            'lastname' => 'required|string|max:100',
-            'username' => 'required|alpha_dash|max:50|unique:users,username',
-            'email' => 'required|email|max:150|unique:users,email',
-            'phone' => 'required|string|max:20',
-            'address' => 'required|string|max:255',
-            'password' => 'required|string|min:8|confirmed',
-        ]);
+        $data = $request->validated();
+
+        unset($data['password_confirmation']);
 
         User::create([
             ...$data,

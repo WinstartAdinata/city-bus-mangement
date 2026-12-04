@@ -15,12 +15,15 @@ abstract class BaseRequest extends FormRequest
     {
         return [
             'required' => __('messages.validation.required'),
+            'string' => __('messages.validation.string'),
             'email' => __('messages.validation.email'),
             'min' => __('messages.validation.min'),
             'max' => __('messages.validation.max'),
             'numeric' => __('messages.validation.numeric'),
             'integer' => __('messages.validation.integer'),
+            'unique' => __('messages.validation.unique'),
             'confirmed' => __('messages.validation.confirmed'),
+            'phone.regex' => __('messages.validation.phone_format'),
         ];
     }
 }
