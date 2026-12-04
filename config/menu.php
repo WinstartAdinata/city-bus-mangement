@@ -5,7 +5,7 @@ return [
         'label' => 'messages.menu.dashboard',
         'route' => 'dashboard',
         'icon' => '▦',
-        'roles' => ['admin', 'user'],
+        'roles' => ['user'],
     ],
     [
         'label' => 'messages.menu.fleet_management',
