@@ -14,6 +14,6 @@ class GetAccountListService
             ->with('role')
             ->orderBy('roles.name', 'asc')
             ->orderBy('users.updated_at', 'desc')
-            ->paginate(10);
+            ->paginate(5);
     }
 }

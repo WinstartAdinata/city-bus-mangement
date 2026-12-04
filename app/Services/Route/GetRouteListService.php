@@ -10,6 +10,6 @@ class GetRouteListService
     {
         return Route::with(['origin', 'destination'])
             ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            ->paginate(5);
     }
 }
