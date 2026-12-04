@@ -2,17 +2,6 @@ export default function formValidation(messages = {}) {
     return {
         messages,
         errors: {},
-        touched: {},
-
-        init() {
-            this.$el.addEventListener("input", (event) => {
-                const input = event.target;
-
-                if (input.dataset.rules && this.touched[input.name]) {
-                    this.validateField(input);
-                }
-            });
-        },
 
         getRules(input) {
             try {
@@ -83,6 +72,12 @@ export default function formValidation(messages = {}) {
                 message = this.messages.confirmed;
             } else if (
                 value !== "" &&
+                rules.different &&
+                value === this.$refs[rules.different]?.value
+            ) {
+                message = this.messages.different;
+            } else if (
+                value !== "" &&
                 rules.phone_format &&
                 !/^[0-9]+$/.test(value)
             ) {
@@ -100,8 +95,6 @@ export default function formValidation(messages = {}) {
             const inputs = this.$el.querySelectorAll("[data-rules]");
 
             inputs.forEach((input) => {
-                this.touched[input.name] = true;
-
                 if (!this.validateField(input)) {
                     valid = false;
                 }

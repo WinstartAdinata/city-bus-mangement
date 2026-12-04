@@ -38,8 +38,10 @@ return [
         'confirmed' => 'Confirmation does not match.',
         'string' => 'This field must be text.',
         'unique' => 'This value has already been taken.',
-        'alpha_dash' => 'Only letters, numbers, dashes, and underscores are allowed.',
         'phone_format' => 'Phone number must contain numbers only.',
+        'current_password' => 'The old password is incorrect.',
+        'different' => 'The new password must be different from the old password.',
+        'same' => 'The entered value does not match the :attribute.',
     ],
 
     'menu' => [
@@ -100,5 +102,15 @@ return [
         'confirm_new_password' => 'Confirm New Password',
         'create_button' => 'Create Account',
         'save_button' => 'Save',
+    ],
+
+    'password' => [
+        'title' => 'Change Password',
+        'description' => 'Update your account password.',
+        'old_password' => 'Old Password',
+        'new_password' => 'New Password',
+        'confirm_new_password' => 'Confirm New Password',
+        'save_button' => 'Save',
+        'success' => 'Password changed successfully.',
     ],
 ];

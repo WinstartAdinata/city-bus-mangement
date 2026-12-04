@@ -2,30 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\Password\UpdatePasswordRequest;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class PasswordController extends Controller
 {
     public function edit()
     {
-        return view('password.change-password');
+        return view('password.edit');
     }
 
-    public function update(Request $request)
+    public function update(UpdatePasswordRequest $request)
     {
-        $data = $request->validate([
-            'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'string', 'min:8', 'max:255', 'confirmed'],
+        Auth::user()->update([
+            'password' => Hash::make($request->validated('new_password')),
         ]);
 
-        $user = $request->user();
-
-        $user->update([
-            'password' => Hash::make($data['password']),
-        ]);
-
-        return redirect()->route('password.edit')
-            ->with('success', 'Password changed successfully.');
+        return redirect()
+            ->route('dashboard.index')
+            ->with('success', __('messages.password.success'));
     }
 }
