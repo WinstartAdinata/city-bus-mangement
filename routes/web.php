@@ -7,6 +7,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\RouteController;
 use App\Http\Controllers\PaymentMethodController;
+use App\Http\Controllers\SeatController;
 use Illuminate\Support\Facades\Route;
 
 // Guest Routes
@@ -43,9 +44,10 @@ Route::middleware('auth')->group(function () {
     Route::view('/trips', 'trips.index')
         ->name('trips.index');
 
-    // Price Management
-    Route::view('/seats', 'seats.index')
-        ->name('seats.index');
+    // Seat Management
+    Route::resource('seats', SeatController::class)
+        ->parameters(['seats' => 'seat'])
+        ->except(['show']);
 
     // Payment Methods
     Route::resource('payment-methods', PaymentMethodController::class)

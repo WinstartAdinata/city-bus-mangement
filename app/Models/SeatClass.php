@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SeatClass extends Model
 {
-    protected $fillable = ['name', 'child_discount_percent'];
+    protected $fillable = ['name', 'price', 'child_discount_percent'];
 
     public function seats(): HasMany
     {
