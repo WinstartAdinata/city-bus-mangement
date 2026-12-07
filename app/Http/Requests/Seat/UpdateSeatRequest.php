@@ -1,27 +1,19 @@
 <?php
 
-namespace App\Http\Requests\Seat;
+namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class UpdateSeatRequest extends FormRequest
+class UpdateSeatRequest extends BaseRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     public function rules(): array
     {
-        $seatClass = $this->route('seat');
-
         return [
             'name' => [
                 'required',
                 'string',
-                'max:255',
-                Rule::unique('seat_classes', 'name')->ignore($seatClass),
+                'max:25',
+                Rule::unique('seats', 'name')->ignore($this->route('seat')),
             ],
             'price' => [
                 'required',

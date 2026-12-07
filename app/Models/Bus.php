@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Bus extends Model
 {
     protected $fillable = [
-        'code',
+        'bus_code',
         'name',
         'brand',
         'bus_type_id',

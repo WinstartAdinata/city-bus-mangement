@@ -8,6 +8,7 @@ use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\RouteController;
 use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\SeatController;
+use App\Http\Controllers\TripController;
 use Illuminate\Support\Facades\Route;
 
 // Guest Routes
@@ -41,17 +42,13 @@ Route::middleware('auth')->group(function () {
         ->except('show');
 
     // Schedule & Trip
-    Route::view('/trips', 'trips.index')
-        ->name('trips.index');
+    Route::resource('trips', TripController::class)->except(['show']);
 
     // Seat Management
-    Route::resource('seats', SeatController::class)
-        ->parameters(['seats' => 'seat'])
-        ->except(['show']);
+    Route::resource('seats', SeatController::class)->except(['show']);
 
     // Payment Methods
-    Route::resource('payment-methods', PaymentMethodController::class)
-        ->except('show')
+    Route::resource('payment-methods', PaymentMethodController::class)->except('show')
         ->parameters(['payment-methods' => 'paymentMethod']);
 
     // Booking
