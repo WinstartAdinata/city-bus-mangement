@@ -49,7 +49,7 @@
 
                 {{-- Submit --}}
                 <button type="submit"
-                    class="w-full cursor-pointer rounded-lg bg-blue-950 py-3 font-medium text-white transition hover:bg-blue-900">
+                    class="w-full rounded-lg bg-blue-950 py-3 font-medium text-white transition hover:bg-blue-900">
                     {{ __('messages.auth.button') }}
                 </button>
 
