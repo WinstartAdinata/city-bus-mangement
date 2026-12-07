@@ -228,4 +228,23 @@ return [
         'create_button' => 'Tambah Trip',
         'save_button' => 'Simpan Perubahan',
     ],
+
+    'fleet' => [
+        'title' => 'Manajemen Armada',
+        'description' => 'Kelola armada bus dan informasi kendaraan.',
+        'add' => 'Tambah Bus',
+        'number' => 'No.',
+        'code' => 'Kode Bus',
+        'name' => 'Nama Bus',
+        'type' => 'Tipe Bus',
+        'plate_number' => 'Nomor Polisi',
+        'action' => 'Aksi',
+        'edit' => 'Ubah',
+        'delete' => 'Hapus',
+        'empty' => 'Belum ada data bus.',
+        'delete_title' => 'Hapus Bus',
+        'delete_confirmation' => 'Apakah Anda yakin ingin menghapus bus ini?',
+        'deleted' => 'Bus berhasil dihapus.',
+        'delete_failed' => 'Bus tidak dapat dihapus karena sudah digunakan pada trip.',
+    ],
 ];

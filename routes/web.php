@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\FleetController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\RouteController;
 use App\Http\Controllers\PaymentMethodController;
@@ -34,8 +35,8 @@ Route::middleware('auth')->group(function () {
         ->name('dashboard.index');
 
     // Fleet Management
-    Route::view('/fleet', 'fleet.index')
-        ->name('fleet.index');
+    Route::resource('fleets', FleetController::class)
+        ->except('show');
 
     // Route Management
     Route::resource('routes', RouteController::class)

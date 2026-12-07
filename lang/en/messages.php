@@ -228,4 +228,23 @@ return [
         'create_button' => 'Create Trip',
         'save_button' => 'Save Changes',
     ],
+
+    'fleet' => [
+        'title' => 'Fleet Management',
+        'description' => 'Manage your bus fleet and vehicle information.',
+        'add' => 'Add Bus',
+        'number' => 'No.',
+        'code' => 'Bus Code',
+        'name' => 'Bus Name',
+        'type' => 'Bus Type',
+        'plate_number' => 'Plate Number',
+        'action' => 'Actions',
+        'edit' => 'Edit',
+        'delete' => 'Delete',
+        'empty' => 'No buses found.',
+        'delete_title' => 'Delete Bus',
+        'delete_confirmation' => 'Are you sure you want to delete this bus?',
+        'deleted' => 'Bus has been deleted successfully.',
+        'delete_failed' => 'This bus cannot be deleted because it is already assigned to a trip.',
+    ],
 ];

@@ -10,7 +10,7 @@ return [
     ],
     [
         'label' => 'messages.menu.fleet_management',
-        'route' => 'fleet.index',
+        'route' => 'fleets.index',
         'icon' => 'bus-front',
         'roles' => ['user'],
     ],
