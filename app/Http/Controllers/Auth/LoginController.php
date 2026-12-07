@@ -22,10 +22,14 @@ class LoginController extends Controller
             $request->session()->regenerate();
 
             if (auth()->user()->role->name === 'admin') {
-                return redirect()->intended(route('accounts.index'));
+                return redirect()
+                    ->intended(route('accounts.index'))
+                    ->with('success', __('messages.auth.login_success'));
             }
 
-            return redirect()->intended(route('dashboard.index'));
+            return redirect()
+                ->intended(route('dashboard.index'))
+                ->with('success', __('messages.auth.login_success'));
         }
 
         return back()
@@ -42,6 +46,8 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/login');
+        return redirect()
+            ->route('login')
+            ->with('info', __('messages.auth.logout_success'));
     }
 }

@@ -24,6 +24,8 @@ return [
         'already_account' => 'Sudah memiliki akun?',
         'login_link' => 'Masuk di sini',
         'registered' => 'Akun Anda berhasil dibuat.',
+        'login_success' => 'Selamat datang kembali! Anda berhasil login.',
+        'logout_success' => 'Anda berhasil logout.',
     ],
 
     'validation' => [

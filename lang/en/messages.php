@@ -24,6 +24,8 @@ return [
         'already_account' => 'Already have an account?',
         'login_link' => 'Login here',
         'registered' => 'Your account has been created successfully.',
+        'login_success' => 'Welcome back! You have logged in successfully.',
+        'logout_success' => 'You have logged out successfully.',
     ],
 
     'validation' => [

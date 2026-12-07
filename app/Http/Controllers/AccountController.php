@@ -33,7 +33,8 @@ class AccountController extends Controller
     ) {
         $service->execute($request->validated());
 
-        return redirect()->route('accounts.index')
+        return redirect()
+            ->route('accounts.index')
             ->with('success', __('messages.account.created'));
     }
 
@@ -51,7 +52,8 @@ class AccountController extends Controller
     ) {
         $service->execute($account, $request->validated());
 
-        return redirect()->route('accounts.index')
+        return redirect()
+            ->route('accounts.index')
             ->with('success', __('messages.account.updated'));
     }
 
@@ -60,13 +62,15 @@ class AccountController extends Controller
         DeleteAccountService $service
     ) {
         if ($account->id === auth()->id()) {
-            return redirect()->route('accounts.index')
+            return redirect()
+                ->route('accounts.index')
                 ->with('error', __('messages.account.delete_self'));
         }
 
         $service->execute($account);
 
-        return redirect()->route('accounts.index')
+        return redirect()
+            ->route('accounts.index')
             ->with('success', __('messages.account.deleted'));
     }
 }
