@@ -44,8 +44,8 @@ Route::middleware('auth')->group(function () {
         ->name('trips.index');
 
     // Price Management
-    Route::view('/prices', 'prices.index')
-        ->name('prices.index');
+    Route::view('/seats', 'seats.index')
+        ->name('seats.index');
 
     // Payment Methods
     Route::resource('payment-methods', PaymentMethodController::class)

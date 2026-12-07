@@ -51,7 +51,7 @@ return [
         'fleet_management' => 'Fleet Management',
         'route_management' => 'Route Management',
         'schedule_trip' => 'Schedule & Trip',
-        'price_management' => 'Price Management',
+        'seat_management' => 'Seat Management',
         'payment_methods' => 'Payment Methods',
         'booking' => 'Booking',
         'transaction_report' => 'Transaction Report',

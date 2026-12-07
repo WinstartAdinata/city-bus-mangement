@@ -51,7 +51,7 @@ return [
         'fleet_management' => 'Manajemen Armada',
         'route_management' => 'Manajemen Rute',
         'schedule_trip' => 'Jadwal & Perjalanan',
-        'price_management' => 'Manajemen Harga',
+        'seat_management' => 'Manajemen Kursi',
         'payment_methods' => 'Metode Pembayaran',
         'booking' => 'Pemesanan',
         'transaction_report' => 'Laporan Transaksi',
