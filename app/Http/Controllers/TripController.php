@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreTripRequest;
-use App\Http\Requests\UpdateTripRequest;
 use App\Models\Trip;
 use App\Services\Trip\GetTripOptionService;
 use App\Services\Trip\GetTripListService;
@@ -12,6 +10,8 @@ use App\Services\Trip\UpdateTripService;
 use App\Services\Trip\DeleteTripService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use App\Http\Requests\Trip\StoreTripRequest;
+use App\Http\Requests\Trip\UpdateTripRequest;
 
 class TripController extends Controller
 {

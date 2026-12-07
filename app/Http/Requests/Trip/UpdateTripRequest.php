@@ -1,6 +1,8 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Trip;
+
+use App\Http\Requests\BaseRequest;
 
 class UpdateTripRequest extends BaseRequest
 {

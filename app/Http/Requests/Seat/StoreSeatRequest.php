@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Route;
 
 use Illuminate\Validation\Rule;
+use App\Http\Requests\BaseRequest;
 
 class StoreSeatRequest extends BaseRequest
 {
