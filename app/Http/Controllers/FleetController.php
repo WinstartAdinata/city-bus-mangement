@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Bus;
 use App\Services\Fleet\DeleteFleetService;
 use App\Services\Fleet\GetFleetListService;
+use App\Services\Fleet\GetFleetOptionService;
 
 class FleetController extends Controller
 {
@@ -15,9 +16,11 @@ class FleetController extends Controller
         return view('fleets.index', compact('fleets'));
     }
 
-    public function create()
+    public function create(GetFleetOptionService $service)
     {
-        //
+        $options = $service->execute();
+
+        return view('fleets.create', $options);
     }
 
     public function store()

@@ -2,87 +2,141 @@
 
 namespace Database\Seeders;
 
+use App\Enums\SeatDeck;
 use App\Models\Bus;
 use App\Models\BusType;
 use App\Models\Seat;
 use App\Models\SeatClass;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class BusSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        $classes = SeatClass::pluck('id', 'name');
+        $classes = SeatClass::all()->keyBy('name');
         $types = BusType::pluck('id', 'name');
 
         $buses = [
             [
-                'bus_code' => 'BUS001',
                 'name' => 'Nusantara Jaya',
                 'brand' => 'Mercedes-Benz',
                 'type' => 'Big',
                 'color' => 'Blue',
                 'plate_number' => 'B 1234 CD',
-                'decks' => ['lower' => [8, 4]]
+                'decks' => [
+                    'lower' => [8, 4],
+                ],
             ],
             [
-                'bus_code' => 'BUS002',
                 'name' => 'Sinar Jaya',
                 'brand' => 'Scania',
                 'type' => 'Double Decker',
                 'color' => 'Red',
                 'plate_number' => 'B 5678 EF',
-                'decks' => ['lower' => [6, 4], 'upper' => [3, 4]]
+                'decks' => [
+                    'lower' => [6, 4],
+                    'upper' => [3, 4],
+                ],
             ],
             [
-                'bus_code' => 'BUS003',
                 'name' => 'Dharma Trans',
                 'brand' => 'Hino',
                 'type' => 'Small',
                 'color' => 'White',
                 'plate_number' => 'B 9012 GH',
-                'decks' => ['lower' => [5, 4]]
+                'decks' => [
+                    'lower' => [5, 4],
+                ],
             ],
         ];
 
-        foreach ($buses as $b) {
-            $bus = Bus::firstOrCreate(['bus_code' => $b['bus_code']], [
-                'name' => $b['name'],
-                'brand' => $b['brand'],
-                'bus_type_id' => $types[$b['type']],
-                'color' => $b['color'],
-                'plate_number' => $b['plate_number'],
+        foreach ($buses as $data) {
+            if (!isset($types[$data['type']])) {
+                throw new RuntimeException(
+                    "Bus Type {$data['type']} was not found."
+                );
+            }
+
+            $bus = Bus::firstOrNew([
+                'plate_number' => $data['plate_number'],
             ]);
 
-            if (!$bus->wasRecentlyCreated) {
+            $isNew = !$bus->exists;
+
+            $bus->fill([
+                'bus_code' => $bus->bus_code
+                    ?? 'TMP-' . str_replace(' ', '', $data['plate_number']),
+                'name' => $data['name'],
+                'brand' => $data['brand'],
+                'bus_type_id' => $types[$data['type']],
+                'color' => $data['color'],
+            ]);
+
+            $bus->save();
+
+            $bus->update([
+                'bus_code' => 'BU' . str_pad(
+                    $bus->id,
+                    4,
+                    '0',
+                    STR_PAD_LEFT
+                ),
+            ]);
+
+            if (!$isNew) {
                 continue;
             }
 
-            foreach ($b['decks'] as $deck => [$rows, $cols]) {
-                $this->makeSeats($bus, $deck, $rows, $cols, $classes);
+            foreach ($data['decks'] as $deck => [$rows, $columns]) {
+                $this->makeSeats(
+                    $bus,
+                    $deck,
+                    $rows,
+                    $columns,
+                    $classes
+                );
             }
         }
     }
 
-    private function makeSeats(Bus $bus, string $deck, int $rows, int $cols, $classes): void
-    {
+    private function makeSeats(
+        Bus $bus,
+        string $deck,
+        int $rows,
+        int $columns,
+        $classes
+    ): void {
+        $seatDeck = $deck === 'upper'
+            ? SeatDeck::Upper
+            : SeatDeck::Lower;
+
         $prefix = $deck === 'upper' ? 'U' : '';
 
-        for ($r = 1; $r <= $rows; $r++) {
-            for ($c = 0; $c < $cols; $c++) {
-                $class = $deck === 'lower'
-                    ? ($r === 1 ? 'Presiden' : ($r <= 3 ? 'Executive' : 'Standard'))
-                    : 'Standard';
+        for ($row = 1; $row <= $rows; $row++) {
+            for ($column = 1; $column <= $columns; $column++) {
+                $className = match (true) {
+                    $deck === 'lower' && $row === 1 => 'President',
+                    $deck === 'lower' && $row <= 3 => 'Executive',
+                    default => 'Standard',
+                };
+
+                if (!isset($classes[$className])) {
+                    throw new RuntimeException(
+                        "Seat Type {$className} was not found."
+                    );
+                }
+
+                $class = $classes[$className];
 
                 Seat::create([
                     'bus_id' => $bus->id,
-                    'seat_class_id' => $classes[$class],
-                    'seat_code' => $prefix . $r . chr(65 + $c),
-                    'deck' => $deck,
+                    'seat_code' => $prefix . $row . chr(64 + $column),
+                    'deck' => $seatDeck,
+                    'row_number' => $row,
+                    'column_number' => $column,
+                    'seat_class_id' => $class->id,
+                    'price' => $class->price,
                 ]);
             }
         }
