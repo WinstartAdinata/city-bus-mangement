@@ -23,13 +23,23 @@
             @endif
         </div>
 
-        @if ($addRoute)
+        @if (isset($actions))
+            <div class="flex shrink-0 items-center gap-2">
+                {{ $actions }}
+            </div>
+        @elseif ($addRoute)
             <a href="{{ route($addRoute) }}"
                 class="inline-flex shrink-0 items-center justify-center rounded-lg bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700 transition hover:bg-blue-100">
                 + {{ $addLabel }}
             </a>
         @endif
     </div>
+
+    @if (isset($filters))
+        <div class="border-b border-gray-200 bg-gray-50 p-5">
+            {{ $filters }}
+        </div>
+    @endif
 
     <div class="overflow-x-auto">
         <table class="w-full table-fixed text-left text-sm text-gray-600">
