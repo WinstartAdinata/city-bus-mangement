@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Services\Fleet;
+
+use App\Models\Bus;
+use App\Models\BusType;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+class CreateFleetService
+{
+    public function execute(array $data): Bus
+    {
+        return DB::transaction(function () use ($data) {
+            $busType = BusType::findOrFail($data['bus_type_id']);
+
+            $seats = $data['seats'];
+
+            $lowerSeats = collect($seats)
+                ->where('deck', 'lower')
+                ->count();
+
+            $upperSeats = collect($seats)
+                ->where('deck', 'upper')
+                ->count();
+
+            if ($lowerSeats > $busType->max_seat_lower) {
+                throw ValidationException::withMessages([
+                    'seats' => 'Lower Deck exceeds the maximum seat capacity.',
+                ]);
+            }
+
+            if ($upperSeats > $busType->max_seat_upper) {
+                throw ValidationException::withMessages([
+                    'seats' => 'Upper Deck exceeds the maximum seat capacity.',
+                ]);
+            }
+
+            if ($upperSeats > 0 && $busType->max_seat_upper === 0) {
+                throw ValidationException::withMessages([
+                    'seats' => 'This bus type does not support Upper Deck.',
+                ]);
+            }
+
+            $this->validateSeatPositions($seats);
+
+            $bus = Bus::create([
+                'bus_code' => 'TEMP-' . Str::uuid(),
+                'name' => $data['name'],
+                'brand' => $data['brand'],
+                'plate_number' => $data['plate_number'],
+                'color' => $data['color'],
+                'bus_type_id' => $data['bus_type_id'],
+            ]);
+
+            $bus->update([
+                'bus_code' => 'BU' . str_pad($bus->id, 4, '0', STR_PAD_LEFT),
+            ]);
+
+            foreach ($seats as $seat) {
+                $bus->seats()->create([
+                    'seat_code' => $seat['seat_code'],
+                    'row_number' => $seat['row_number'],
+                    'column_number' => $seat['column_number'],
+                    'deck' => $seat['deck'],
+                    'seat_class_id' => $seat['seat_class_id'],
+                ]);
+            }
+
+            return $bus;
+        });
+    }
+
+    private function validateSeatPositions(array $seats): void
+    {
+        $positions = collect($seats)->map(
+            fn($seat) => implode('-', [
+                $seat['deck'],
+                $seat['row_number'],
+                $seat['column_number'],
+            ])
+        );
+
+        if ($positions->duplicates()->isNotEmpty()) {
+            throw ValidationException::withMessages([
+                'seats' => 'Duplicate seat positions are not allowed.',
+            ]);
+        }
+    }
+}

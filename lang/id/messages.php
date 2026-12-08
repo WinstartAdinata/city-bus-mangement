@@ -259,6 +259,7 @@ return [
         'back' => 'Kembali',
         'save' => 'Simpan Bus',
         'select_type' => 'Pilih Tipe Bus',
+        'created' => 'Armada berhasil ditambahkan.',
     ],
 
     'report' => [

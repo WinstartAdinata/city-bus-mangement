@@ -24,20 +24,30 @@ class StoreFleetRequest extends FormRequest
                 Rule::unique('buses', 'plate_number'),
             ],
             'color' => ['required', 'string', 'max:25'],
-            'bus_type_id' => ['required', 'integer', 'exists:bus_types,id'],
-        ];
-    }
+            'bus_type_id' => [
+                'required',
+                'integer',
+                Rule::exists('bus_types', 'id'),
+            ],
 
-    public function messages(): array
-    {
-        return [
-            'name.required' => __('messages.validation.required'),
-            'brand.required' => __('messages.validation.required'),
-            'plate_number.required' => __('messages.validation.required'),
-            'plate_number.unique' => __('messages.validation.unique'),
-            'color.required' => __('messages.validation.required'),
-            'bus_type_id.required' => __('messages.validation.required'),
-            'bus_type_id.exists' => __('messages.validation.exists'),
+            'seats' => ['required', 'array', 'min:1'],
+            'seats.*.seat_code' => [
+                'required',
+                'string',
+                'max:25',
+                'distinct',
+            ],
+            'seats.*.row_number' => ['required', 'integer', 'min:1'],
+            'seats.*.column_number' => ['required', 'integer', 'min:1'],
+            'seats.*.deck' => [
+                'required',
+                Rule::in(['lower', 'upper']),
+            ],
+            'seats.*.seat_class_id' => [
+                'required',
+                'integer',
+                Rule::exists('seat_classes', 'id'),
+            ],
         ];
     }
 }

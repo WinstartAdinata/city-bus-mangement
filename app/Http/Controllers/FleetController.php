@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Fleet\StoreFleetRequest;
 use App\Models\Bus;
+use App\Services\Fleet\CreateFleetService;
 use App\Services\Fleet\DeleteFleetService;
 use App\Services\Fleet\GetFleetListService;
 use App\Services\Fleet\GetFleetOptionService;
@@ -23,11 +25,16 @@ class FleetController extends Controller
         return view('fleets.create', $options);
     }
 
-    public function store()
-    {
-        //
-    }
+    public function store(
+        StoreFleetRequest $request,
+        CreateFleetService $service
+    ) {
+        $service->execute($request->validated());
 
+        return redirect()
+            ->route('fleets.index')
+            ->with('success', __('messages.fleet.created'));
+    }
     public function edit(Bus $fleet)
     {
         //

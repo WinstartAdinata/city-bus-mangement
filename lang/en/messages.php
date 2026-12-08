@@ -259,6 +259,7 @@ return [
         'back' => 'Back',
         'save' => 'Save Bus',
         'select_type' => 'Select Bus Type',
+        'created' => 'Fleet created successfully.',
     ],
 
     'report' => [

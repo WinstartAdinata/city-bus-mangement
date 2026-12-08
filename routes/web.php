@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\FleetController;
 use App\Http\Controllers\PasswordController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RouteController;
 use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\SeatController;
@@ -57,8 +58,9 @@ Route::middleware('auth')->group(function () {
         ->name('bookings.index');
 
     // Transaction Report
-    Route::view('/reports', 'reports.index')
-        ->name('reports.index');
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/print', [ReportController::class, 'print'])->name('reports.print');
+    Route::get('/reports/trips/{trip}', [ReportController::class, 'show'])->name('reports.show');
 
     // Account Management
     Route::resource('accounts', AccountController::class);

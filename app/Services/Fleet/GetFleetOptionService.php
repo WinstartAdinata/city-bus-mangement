@@ -11,7 +11,7 @@ class GetFleetOptionService
     {
         return [
             'busTypes' => BusType::orderBy('name')->get(),
-            'seatTypes' => SeatClass::orderBy('name')->get(),
+            'seatClasses' => SeatClass::orderBy('name')->get(),
         ];
     }
 }
