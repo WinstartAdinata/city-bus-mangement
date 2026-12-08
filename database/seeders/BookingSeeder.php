@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\Utilities\PriceCalculator;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class BookingSeeder extends Seeder
@@ -18,9 +19,9 @@ class BookingSeeder extends Seeder
     {
         $user = User::where('username', 'Johny')->firstOrFail();
 
-        $paymentMethodIds = PaymentMethod::pluck('id')->all();
+        $paymentMethods = PaymentMethod::all();
 
-        if (empty($paymentMethodIds)) {
+        if ($paymentMethods->isEmpty()) {
             return;
         }
 
@@ -39,109 +40,81 @@ class BookingSeeder extends Seeder
             12 => 9,
         ];
 
-        $statuses = [
-            'paid',
-            'paid',
-            'paid',
-            'pending',
-            'cancelled',
-        ];
+        $statuses = ['paid', 'paid', 'paid', 'pending', 'cancelled'];
 
+        $groupSizes = [1, 1, 1, 2, 2, 2, 3, 4, 4, 5];
+
+        /** @var \Illuminate\Database\Eloquent\Collection<int, Trip> $trips */
         $trips = Trip::with('route')->get();
 
-        $availableSeats = collect();
-
-        foreach ($trips as $trip) {
-            $bookedSeatIds = DB::table('booking_passengers')
+        $pool = $trips->mapWithKeys(function (Trip $trip) {
+            $booked = DB::table('booking_passengers')
                 ->where('trip_id', $trip->id)
                 ->pluck('seat_id');
 
-            $seats = Seat::with('seatClass')
-                ->where('bus_id', $trip->bus_id)
-                ->whereNotIn('id', $bookedSeatIds)
-                ->get();
-
-            foreach ($seats as $seat) {
-                $availableSeats->push([
-                    'trip_id' => $trip->id,
-                    'seat_id' => $seat->id,
-                ]);
-            }
-        }
-
-        $availableSeats = $availableSeats->shuffle();
+            return [
+                $trip->id => Seat::with('seatClass')
+                    ->where('bus_id', $trip->bus_id)
+                    ->whereNotIn('id', $booked)
+                    ->orderBy('id')
+                    ->get(),
+            ];
+        });
 
         $bookingNumber = 1;
 
         foreach ($monthlyTargets as $month => $target) {
+            $monthTrips = $trips->filter(
+                fn(Trip $trip) => $trip->departure_at->year === 2026
+                    && $trip->departure_at->month === $month
+            );
+
             for ($i = 0; $i < $target; $i++) {
-                if ($availableSeats->isEmpty()) {
-                    break 2;
+                $available = $monthTrips->filter(fn(Trip $trip) => $pool[$trip->id]->isNotEmpty());
+
+                if ($available->isEmpty()) {
+                    break;
                 }
 
-                $item = $availableSeats->pop();
+                $trip = $available->random();
+                $seatsLeft = $pool[$trip->id];
 
-                $trip = $item['trip'];
-                $seat = $item['seat'];
+                $size = min(fake()->randomElement($groupSizes), $seatsLeft->count());
+                $start = fake()->numberBetween(0, $seatsLeft->count() - $size);
+                $seats = $seatsLeft->splice($start, $size);
 
-                $lastDay = Carbon::create(2026, $month, 1)->daysInMonth;
+                $from = Carbon::create(2026, $month, 1, 7, 0);
+                $to = $trip->departure_at->copy()->subHours(2);
 
-                $bookedAt = Carbon::create(
-                    2026,
-                    $month,
-                    rand(1, $lastDay),
-                    rand(7, 21),
-                    rand(0, 59)
+                $bookedAt = Carbon::instance(
+                    fake()->dateTimeBetween($from, $to->greaterThan($from) ? $to : $from->copy()->addHour())
                 );
 
-                $birthDate = Carbon::create(
-                    rand(1970, 2010),
-                    rand(1, 12),
-                    rand(1, 28)
-                )->toDateString();
-
-                $paymentMethodId = fake()->randomElement(
-                    $paymentMethodIds
-                );
-
-                $status = fake()->randomElement($statuses);
-
-                $this->make(
+                $this->makeBooking(
                     $user,
                     $trip,
-                    $seat,
-                    $paymentMethodId,
-                    $status,
+                    $seats,
+                    $paymentMethods->random(),
+                    fake()->randomElement($statuses),
                     $bookedAt,
-                    $bookingNumber,
-                    $birthDate
+                    $bookingNumber++
                 );
-
-                $bookingNumber++;
             }
         }
     }
 
-    private function make(
+    private function makeBooking(
         User $user,
         Trip $trip,
-        Seat $seat,
-        int $paymentMethodId,
+        Collection $seats,
+        PaymentMethod $paymentMethod,
         string $status,
         Carbon $bookedAt,
-        int $bookingNumber,
-        string $birthDate
+        int $number
     ): void {
-        DB::transaction(function () use ($user, $trip, $seat, $paymentMethodId, $status, $bookedAt, $bookingNumber, $birthDate) {
-            $paymentMethod = PaymentMethod::findOrFail($paymentMethodId);
-
+        DB::transaction(function () use ($user, $trip, $seats, $paymentMethod, $status, $bookedAt, $number) {
             $booking = Booking::create([
-                'book_code' => 'BK' . str_pad(
-                    $bookingNumber,
-                    6,
-                    '0',
-                    STR_PAD_LEFT
-                ),
+                'book_code' => 'BK' . str_pad($number, 6, '0', STR_PAD_LEFT),
                 'user_id' => $user->id,
                 'trip_id' => $trip->id,
                 'payment_method_id' => $paymentMethod->id,
@@ -152,35 +125,47 @@ class BookingSeeder extends Seeder
                 'payment_method_name' => $paymentMethod->name,
             ]);
 
-            $passengerType = PriceCalculator::passengerType(
-                Carbon::parse($birthDate),
-                $trip->departure_at
-            );
+            $lastName = fake()->lastName();
+            $count = $seats->count();
+            $children = $count > 1 && fake()->boolean(60)
+                ? fake()->numberBetween(1, $count - 1)
+                : 0;
 
-            $price = PriceCalculator::price(
-                $trip->route,
-                $seat,
-                $passengerType
-            );
+            $total = 0;
 
-            $booking->passengers()->create([
-                'trip_id' => $trip->id,
-                'seat_id' => $seat->id,
-                'firstname' => fake()->firstName(),
-                'lastname' => fake()->lastName(),
-                'birth_date' => $birthDate,
-                'phone' => fake()->phoneNumber(),
-                'id_number' => fake()->numerify('################'),
-                'gender' => fake()->randomElement(['male', 'female']),
-                'passenger_type' => $passengerType,
-                'seat_code' => $seat->seat_code,
-                'seat_class_name' => $seat->seatClass->name,
-                'passenger_price' => $price,
-            ]);
+            foreach ($seats->values() as $index => $seat) {
+                $isChild = $index >= $count - $children;
 
-            $booking->update([
-                'total_amount' => $price,
-            ]);
+                $birthDate = $trip->departure_at->copy()
+                    ->subYears($isChild ? fake()->numberBetween(2, 15) : fake()->numberBetween(18, 60))
+                    ->subDays(fake()->numberBetween(0, 300))
+                    ->toDateString();
+
+                $passengerType = PriceCalculator::passengerType(
+                    Carbon::parse($birthDate),
+                    $trip->departure_at
+                );
+
+                $price = PriceCalculator::price($trip->route, $seat, $passengerType);
+                $total += $price;
+
+                $booking->passengers()->create([
+                    'trip_id' => $trip->id,
+                    'seat_id' => $seat->id,
+                    'firstname' => fake()->firstName(),
+                    'lastname' => $lastName,
+                    'birth_date' => $birthDate,
+                    'phone' => fake()->phoneNumber(),
+                    'id_number' => fake()->numerify('################'),
+                    'gender' => fake()->randomElement(['male', 'female']),
+                    'passenger_type' => $passengerType,
+                    'seat_code' => $seat->seat_code,
+                    'seat_class_name' => $seat->seatClass->name,
+                    'passenger_price' => $price,
+                ]);
+            }
+
+            $booking->update(['total_amount' => $total]);
         });
     }
 }

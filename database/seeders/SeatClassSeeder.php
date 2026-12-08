@@ -16,7 +16,7 @@ class SeatClassSeeder extends Seeder
         $classes = [
             ['name' => 'Standard', 'price' => 5000, 'child_discount_percent' => 50],
             ['name' => 'Executive', 'price' => 10000, 'child_discount_percent' => 50],
-            ['name' => 'Presiden', 'price' => 15000, 'child_discount_percent' => 30],
+            ['name' => 'President', 'price' => 15000, 'child_discount_percent' => 30],
         ];
         foreach ($classes as $c) {
             SeatClass::firstOrCreate(['name' => $c['name']], $c);

@@ -15,7 +15,7 @@ class PriceCalculator
 
     public static function price(Route $route, Seat $seat, string $type): int
     {
-        $subtotal = $route->distance_km * config('system.price_per_km')
+        $subtotal = $route->distance_km * config('cbm.price_per_km')
             + $seat->seatClass->price;
         $discount = $type === 'child'
             ? $subtotal * $seat->seatClass->child_discount_percent / 100
