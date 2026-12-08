@@ -258,6 +258,7 @@ return [
         'next' => 'Selanjutnya',
         'back' => 'Kembali',
         'save' => 'Simpan Bus',
+        'select_type' => 'Pilih Tipe Bus',
     ],
 
     'report' => [
@@ -265,8 +266,8 @@ return [
         'title_range' => 'Laporan Transaksi dari tanggal :from sampai tanggal :to',
         'title_from' => 'Laporan Transaksi dari tanggal :from',
         'title_until' => 'Laporan Transaksi sampai tanggal :to',
-        'description' => 'Booking yang sudah dibayar, diringkas per trip. Klik kode trip untuk detail.',
-        'empty' => 'Tidak ada transaksi yang sesuai filter.',
+        'description' => 'Booking yang sudah dibayar, diringkas per trip. Klik kode trip untuk melihat detail.',
+        'empty' => 'Tidak ada transaksi yang sesuai dengan filter.',
         'print_pdf' => 'Cetak PDF',
         'filter_button' => 'Terapkan',
         'reset_button' => 'Reset',

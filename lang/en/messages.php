@@ -258,6 +258,7 @@ return [
         'next' => 'Next',
         'back' => 'Back',
         'save' => 'Save Bus',
+        'select_type' => 'Select Bus Type',
     ],
 
     'report' => [
