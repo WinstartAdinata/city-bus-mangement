@@ -17,6 +17,8 @@ class Booking extends Model
         'booked_at',
         'status',
         'total_amount',
+        'booker_name',
+        'payment_method_name',
     ];
 
     protected function casts(): array

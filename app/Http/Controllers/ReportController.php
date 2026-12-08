@@ -3,52 +3,47 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Report\FilterReportRequest;
-use App\Models\Booking;
 use App\Models\Bus;
 use App\Models\Trip;
+use App\Services\Report\GetReportDetailService;
 use App\Services\Report\GetReportListService;
+use App\Services\Report\GetReportPrintListService;
+use App\Services\Report\GetReportSummaryService;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class ReportController extends Controller
 {
-    public function index(FilterReportRequest $request, GetReportListService $listService)
-    {
+    public function index(
+        FilterReportRequest $request,
+        GetReportListService $listService,
+        GetReportSummaryService $summaryService
+    ) {
         $filters = $request->filters();
 
         return view('reports.index', [
             'trips' => $listService->execute($filters)->withQueryString(),
-            'totals' => $this->service->totals($filters),
-            'title' => $this->service->title($filters),
-            'subtitle' => $this->service->subtitle($filters),
+            'summary' => $summaryService->execute($filters),
             'buses' => Bus::orderBy('name')->get(['id', 'name', 'bus_code']),
         ]);
     }
 
-    public function show(Trip $trip)
+    public function show(Trip $trip, GetReportDetailService $service)
     {
-        $bookings = Booking::where('trip_id', $trip->id)
-            ->where('status', 'paid')
-            ->with('passengers')
-            ->orderBy('book_code')
-            ->get();
+        $detail = $service->execute($trip);
 
-        return view('reports.show', compact('trip', 'bookings'));
+        return view('reports.show', compact('trip', 'detail'));
     }
 
-    public function print(FilterReportRequest $request)
-    {
+    public function print(
+        FilterReportRequest $request,
+        GetReportPrintListService $printService,
+        GetReportSummaryService $summaryService
+    ) {
         $filters = $request->filters();
 
-        $trips = $this->service->query($filters)
-            ->orderBy('trips.departure_at')
-            ->get();
-
         $pdf = Pdf::loadView('reports.pdf', [
-            'trips' => $trips,
-            'bookCodes' => $this->service->bookCodes($trips->pluck('id')),
-            'totals' => $this->service->totals($filters),
-            'title' => $this->service->title($filters),
-            'subtitle' => $this->service->subtitle($filters),
+            'trips' => $printService->execute($filters),
+            'summary' => $summaryService->execute($filters),
             'printedAt' => now(),
         ])->setPaper('a4', 'landscape');
 

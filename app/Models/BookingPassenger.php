@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\BookingStatus;
 use App\Enums\Gender;
 use App\Enums\PassengerType;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -20,6 +23,9 @@ class BookingPassenger extends Model
         'id_number',
         'gender',
         'passenger_type',
+        'seat_code',
+        'seat_class_name',
+        'passenger_price',
     ];
 
     protected function casts(): array
@@ -52,5 +58,32 @@ class BookingPassenger extends Model
     public function seat(): BelongsTo
     {
         return $this->belongsTo(Seat::class);
+    }
+
+    public function scopePaid(Builder $query): Builder
+    {
+        return $query->whereHas(
+            'booking',
+            fn(Builder $booking) => $booking->where('status', BookingStatus::Paid->value)
+        );
+    }
+
+    protected function displayName(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                $name = $this->lastname . ' / ' . $this->firstname;
+
+                if ($this->passenger_type === PassengerType::Child) {
+                    return $name;
+                }
+
+                return $name . match ($this->gender) {
+                    Gender::Male => ', Mr.',
+                    Gender::Female => ', Miss',
+                    default => '',
+                };
+            }
+        );
     }
 }
