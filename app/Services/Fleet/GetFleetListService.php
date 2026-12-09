@@ -9,7 +9,7 @@ class GetFleetListService
     public function execute()
     {
         return Bus::with('busType')
-            ->orderByDesc('updated_at')
+            ->orderBy('bus_code', 'asc')
             ->paginate(5);
     }
 }

@@ -9,7 +9,7 @@ class GetSeatListService
 {
     public function execute()
     {
-        return SeatClass::orderBy('name')
+        return SeatClass::orderBy('id')
             ->paginate(5);
     }
 }

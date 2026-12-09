@@ -12,7 +12,7 @@ class GetReportListService
         return Trip::query()
             ->forReport()
             ->filterReport($filters)
-            ->orderByDesc('departure_at')
+            ->orderBy('trip_code', 'asc')
             ->paginate(5);
     }
 }

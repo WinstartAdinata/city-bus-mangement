@@ -1,4 +1,3 @@
-
 <?php
 
 return [
@@ -29,7 +28,7 @@ return [
     [
         'label' => 'messages.menu.seat_management',
         'route' => 'seats.index',
-        'icon' => 'armchair',
+        'icon' => 'dollar-sign',
         'roles' => ['user'],
     ],
     [

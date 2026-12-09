@@ -12,7 +12,7 @@ class GetReportPrintListService
         return Trip::query()
             ->forReport()
             ->filterReport($filters)
-            ->orderBy('departure_at')
+            ->orderBy('trip_code', 'asc')
             ->get();
     }
 }

@@ -8,7 +8,7 @@ class GetPaymentMethodListService
 {
     public function execute()
     {
-        return PaymentMethod::orderBy('updated_at', 'desc')
+        return PaymentMethod::orderBy('id')
             ->paginate(5);
     }
 }

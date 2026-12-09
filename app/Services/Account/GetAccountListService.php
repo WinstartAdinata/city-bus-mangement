@@ -13,7 +13,8 @@ class GetAccountListService
             ->join('roles', 'roles.id', '=', 'users.role_id')
             ->with('role')
             ->orderBy('roles.name', 'asc')
-            ->orderBy('users.updated_at', 'desc')
+            ->orderBy('id', 'desc')
+            ->orderBy('username', 'desc')
             ->paginate(5);
     }
 }
