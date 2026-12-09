@@ -77,7 +77,7 @@
 
 <body>
     <div id="footer">
-        {{ __('messages.report.printed_at') }} {{ $printedAt->format('d/m/Y H:i') }} · <span class="page"></span>
+        {{ __('messages.report.printed_at') }} {{ $printedAt->format('d M Y H:i') }} · <span class="page"></span>
     </div>
 
     <div class="company">{{ config('cbm.company_name') }}</div>
@@ -109,7 +109,7 @@
                     <td>{{ $trip->bookings->pluck('book_code')->implode(', ') }}</td>
                     <td>{{ $trip->bus_name }} ({{ $trip->bus_type_name }})</td>
                     <td>{{ $trip->origin_city_name }} → {{ $trip->destination_city_name }}</td>
-                    <td>{{ $trip->departure_at->format('d/m/Y H:i') }}</td>
+                    <td>{{ $trip->departure_at->format('d M Y H:i') }}</td>
                     <td class="r">{{ $trip->adults_count }}</td>
                     <td class="r">{{ $trip->children_count }}</td>
                     <td class="r">{{ $trip->tickets_count }}</td>
