@@ -1,6 +1,8 @@
-@props(['action', 'method' => 'POST', 'submitLabel' => 'Save', 'cancelUrl' => null])
+@props(['action', 'method' => 'POST', 'submitLabel' => 'Save', 'cancelUrl' => null, 'validation' => true])
 
-<form action="{{ $action }}" method="POST" x-data="formValidation(@js(__('messages.validation')))" class="space-y-5">
+<form action="{{ $action }}" method="POST"
+    @if ($validation) x-data="formValidation(@js(__('messages.validation')))" @endif
+    {{ $attributes->merge(['class' => 'space-y-5']) }}>
     @csrf
 
     @if ($method !== 'POST')
