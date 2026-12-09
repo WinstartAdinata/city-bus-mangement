@@ -28,6 +28,10 @@ return [
         'logout_success' => 'You have signed out successfully.',
     ],
 
+    'form' => [
+        'select' => 'Select',
+    ],
+
     'validation' => [
         'required' => 'This field is required.',
         'email' => 'Please enter a valid email address.',
@@ -237,6 +241,7 @@ return [
         'save_button' => 'Save Changes',
     ],
 
+
     'fleet' => [
         'title' => 'Fleet Management',
         'description' => 'Manage your bus fleet and vehicle information.',
@@ -256,19 +261,34 @@ return [
         'delete_failed' => 'This bus cannot be deleted because it is already assigned to a trip.',
         'create_title' => 'Add New Bus',
         'create_description' => 'Enter the basic information of the bus.',
+        'create_button' => 'Save Fleet',
+        'edit_title' => 'Edit Bus',
+        'edit_description' => 'Update the information of this bus.',
+        'update_button' => 'Update Fleet',
+        'basic_information' => 'Basic Information',
+        'basic_information_description' => 'Enter the basic information of this fleet.',
+        'edit_basic_information_description' => 'Update the basic information of this fleet.',
         'brand' => 'Brand',
         'color' => 'Color',
-        'basic_information' => 'Basic Information',
+        'name_placeholder' => 'Enter bus name',
+        'plate_number_placeholder' => 'Enter plate number',
+        'seat_capacity' => 'Seat Capacity',
+        'lower_capacity' => 'Lower Capacity',
+        'upper_capacity' => 'Upper Capacity',
+        'lower_deck' => 'Lower Deck',
+        'upper_deck' => 'Upper Deck',
+        'seats' => 'seats',
+        'not_available' => 'Not Available',
         'seat_layout' => 'Seat Layout',
+        'seat_configuration' => 'Seat Configuration',
+        'seat_configuration_description' => 'Configure the seats for this bus.',
         'next' => 'Next',
         'back' => 'Back',
-        'save' => 'Save Bus',
         'select_type' => 'Select Bus Type',
         'created' => 'Fleet created successfully.',
         'updated' => 'Fleet updated successfully.',
-        'create_button' => 'Save Fleet',
-        'update_button' => 'Update Fleet',
     ],
+
 
     'report' => [
         'title' => 'Transaction Report',

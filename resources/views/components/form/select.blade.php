@@ -21,7 +21,7 @@
         ]) }}
         :class="errors['{{ $name }}'] ? 'border-red-500 focus:border-red-500 focus:ring-red-100' : ''">
         <option value="">
-            Select {{ strtolower($label) }}
+            {{ __('messages.form.select') }} {{ strtolower($label) }}
         </option>
 
         @foreach ($options as $option)

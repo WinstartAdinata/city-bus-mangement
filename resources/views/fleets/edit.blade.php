@@ -87,22 +87,23 @@
                     <section data-basic-information class="space-y-6">
                         <div>
                             <h2 class="text-lg font-semibold text-gray-900">
-                                Basic Information
+                                {{ __('messages.fleet.basic_information') }}
                             </h2>
 
                             <p class="mt-1 text-sm text-gray-500">
-                                Update the basic information of this fleet.
+                                {{ __('messages.fleet.edit_basic_information_description') }}
                             </p>
                         </div>
 
                         <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-                            <x-form.input name="name" :label="__('messages.fleet.name')" :value="$fleet->name" :rules="['required' => true, 'max' => 25]" required />
+                            <x-form.input name="name" :label="__('messages.fleet.name')" :value="$fleet->name" :placeholder="__('messages.fleet.name_placeholder')"
+                                :rules="['required' => true, 'max' => 25]" required />
 
                             <x-form.select name="brand" :label="__('messages.fleet.brand')" :options="$brands" :value="$fleet->brand"
                                 :rules="['required' => true]" required />
 
-                            <x-form.input name="plate_number" :label="__('messages.fleet.plate_number')" :value="$fleet->plate_number" :rules="['required' => true, 'max' => 25]"
-                                required />
+                            <x-form.input name="plate_number" :label="__('messages.fleet.plate_number')" :value="$fleet->plate_number" :placeholder="__('messages.fleet.plate_number_placeholder')"
+                                :rules="['required' => true, 'max' => 25]" required />
 
                             <x-form.select name="color" :label="__('messages.fleet.color')" :options="$colors" :value="$fleet->color"
                                 :rules="['required' => true]" required />
@@ -112,9 +113,10 @@
                                 upper-capacity-field="max_seat_upper" required />
 
                             <div x-show="hasSelectedBusType" x-cloak class="grid grid-cols-2 gap-4">
-                                <x-form.input name="lower_capacity" label="Lower Capacity" disabled ::value="lowerCapacity ? lowerCapacity + ' seats' : ''" />
+                                <x-form.input name="lower_capacity" :label="__('messages.fleet.lower_capacity')" disabled ::value="lowerCapacity ? lowerCapacity + ' ' + @js(__('messages.fleet.seats')) : ''" />
 
-                                <x-form.input name="upper_capacity" label="Upper Capacity" disabled ::value="Number(upperCapacity) > 0 ? upperCapacity + ' seats' : 'Not Available'" />
+                                <x-form.input name="upper_capacity" :label="__('messages.fleet.upper_capacity')" disabled ::value="Number(upperCapacity) > 0 ? upperCapacity + ' ' + @js(__('messages.fleet.seats')) :
+                                    @js(__('messages.fleet.not_available'))" />
                             </div>
                         </div>
                     </section>
