@@ -329,4 +329,10 @@ return [
         'selected_seat' => 'Selected Seat',
         'seat_already_added' => 'This seat has already been added.',
     ],
+
+    'error' => [
+        'forbidden_title' => 'Access denied',
+        'forbidden_message' => 'You do not have permission to open this page.',
+        'back_home' => 'Back to home',
+    ],
 ];

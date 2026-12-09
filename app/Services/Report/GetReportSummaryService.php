@@ -55,11 +55,11 @@ class GetReportSummaryService
         $lines = [];
 
         if (!empty($filters['bus_id'])) {
-            $lines[] = __('messages.transaction_report.bus') . ': ' . (Bus::find($filters['bus_id'])?->name ?? '-');
+            $lines[] = __('messages.report.bus') . ': ' . (Bus::find($filters['bus_id'])?->name ?? '-');
         }
 
         if (!empty($filters['arrival_from']) || !empty($filters['arrival_to'])) {
-            $lines[] = __('messages.transaction_report.arrival') . ': '
+            $lines[] = __('messages.report.arrival') . ': '
                 . (!empty($filters['arrival_from']) ? $this->formatDate($filters['arrival_from']) : '…')
                 . ' – '
                 . (!empty($filters['arrival_to']) ? $this->formatDate($filters['arrival_to']) : '…');

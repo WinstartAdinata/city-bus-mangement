@@ -329,4 +329,10 @@ return [
         'seat_already_added' => 'Kursi ini sudah ditambahkan.',
         'updated' => 'Data armada berhasil diperbarui.',
     ],
+
+    'error' => [
+        'forbidden_title' => 'Akses ditolak',
+        'forbidden_message' => 'Anda tidak memiliki izin untuk membuka halaman ini.',
+        'back_home' => 'Kembali ke beranda',
+    ],
 ];

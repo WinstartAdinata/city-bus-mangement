@@ -20,11 +20,11 @@ class FilterReportRequest extends BaseRequest
     public function attributes(): array
     {
         return [
-            'bus_id' => __('messages.transaction_report.bus'),
-            'departure_from' => __('messages.transaction_report.departure_from'),
-            'departure_to' => __('messages.transaction_report.departure_to'),
-            'arrival_from' => __('messages.transaction_report.arrival_from'),
-            'arrival_to' => __('messages.transaction_report.arrival_to'),
+            'bus_id' => __('messages.report.bus'),
+            'departure_from' => __('messages.report.departure_from'),
+            'departure_to' => __('messages.report.departure_to'),
+            'arrival_from' => __('messages.report.arrival_from'),
+            'arrival_to' => __('messages.report.arrival_to'),
         ];
     }
 
