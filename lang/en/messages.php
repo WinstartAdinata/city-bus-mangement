@@ -265,6 +265,9 @@ return [
         'save' => 'Save Bus',
         'select_type' => 'Select Bus Type',
         'created' => 'Fleet created successfully.',
+        'updated' => 'Fleet updated successfully.',
+        'create_button' => 'Save Fleet',
+        'update_button' => 'Update Fleet',
     ],
 
     'report' => [

@@ -265,6 +265,8 @@ return [
         'save' => 'Simpan Bus',
         'select_type' => 'Pilih Tipe Bus',
         'created' => 'Armada berhasil ditambahkan.',
+        'create_button' => 'Simpan Armada',
+        'update_button' => 'Perbarui Armada',
     ],
 
     'report' => [
@@ -325,5 +327,6 @@ return [
         'selected' => 'Dipilih',
         'selected_seat' => 'Kursi Dipilih',
         'seat_already_added' => 'Kursi ini sudah ditambahkan.',
+        'updated' => 'Data armada berhasil diperbarui.',
     ],
 ];
