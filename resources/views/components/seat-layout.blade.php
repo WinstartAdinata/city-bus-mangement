@@ -1,18 +1,20 @@
-@props(['seatClasses'])
+@props(['seatClasses', 'initialSeats' => []])
 
-<div
-    x-data="seatLayout(
-        @js($seatClasses->map(fn($item) => [
-            'id' => $item->id,
-            'name' => $item->name,
-        ])->values()),
-        @js(old('seats', [])),
-        @js(__('messages.validation'))
-    )"
-    @bus-type-changed.window="handleBusTypeChange($event.detail)"
-    @validate-seat-layout.window="validateSeatLayout()"
-    class="space-y-6"
->
+<div x-data="seatLayout(
+    @js(
+    $seatClasses
+        ->map(
+            fn($item) => [
+                'id' => $item->id,
+                'name' => $item->name,
+            ],
+        )
+        ->values(),
+),
+    @js(old('seats', $initialSeats)),
+    @js(__('messages.validation'))
+)" @bus-type-changed.window="handleBusTypeChange($event.detail)"
+    @validate-seat-layout.window="validateSeatLayout()" class="space-y-6">
     {{-- Header --}}
     <div>
         <h2 class="text-lg font-semibold text-gray-900">
@@ -26,26 +28,21 @@
 
     {{-- Deck Selector --}}
     <div class="flex flex-wrap gap-2">
-        <button
-            type="button"
-            @click="changeDeck('lower')"
+        <button type="button" @click="changeDeck('lower')"
             :class="activeDeck === 'lower'
-                ? 'border-blue-950 bg-blue-950 text-white'
-                : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'"
-            class="rounded-lg border px-4 py-2 text-sm font-medium transition"
-        >
+                ?
+                'border-blue-950 bg-blue-950 text-white' :
+                'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'"
+            class="rounded-lg border px-4 py-2 text-sm font-medium transition">
             {{ __('messages.seat_layout.lower_deck') }}
         </button>
 
-        <button
-            type="button"
-            x-show="isDoubleDecker()"
-            @click="changeDeck('upper')"
+        <button type="button" x-show="isDoubleDecker()" @click="changeDeck('upper')"
             :class="activeDeck === 'upper'
-                ? 'border-blue-950 bg-blue-950 text-white'
-                : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'"
-            class="rounded-lg border px-4 py-2 text-sm font-medium transition"
-        >
+                ?
+                'border-blue-950 bg-blue-950 text-white' :
+                'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'"
+            class="rounded-lg border px-4 py-2 text-sm font-medium transition">
             {{ __('messages.seat_layout.upper_deck') }}
         </button>
     </div>
@@ -72,11 +69,7 @@
             </p>
         </div>
 
-        <div
-            x-show="isDoubleDecker()"
-            x-cloak
-            class="rounded-lg border border-gray-200 bg-gray-50 p-4"
-        >
+        <div x-show="isDoubleDecker()" x-cloak class="rounded-lg border border-gray-200 bg-gray-50 p-4">
             <p class="text-sm text-gray-500">
                 {{ __('messages.seat_layout.upper_deck') }}
             </p>
@@ -104,13 +97,8 @@
                 {{ __('messages.seat_layout.rows') }}
             </label>
 
-            <input
-                type="number"
-                min="1"
-                x-model.number="rows"
-                @input="updateDimensions()"
-                class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-100"
-            >
+            <input type="number" min="1" x-model.number="rows" @input="updateDimensions()"
+                class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-100">
         </div>
 
         <div>
@@ -118,13 +106,8 @@
                 {{ __('messages.seat_layout.columns') }}
             </label>
 
-            <input
-                type="number"
-                min="1"
-                x-model.number="columns"
-                @input="updateDimensions()"
-                class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-100"
-            >
+            <input type="number" min="1" x-model.number="columns" @input="updateDimensions()"
+                class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-100">
         </div>
     </div>
 
@@ -134,34 +117,30 @@
         {{-- Left: Seat Selector --}}
         <div class="min-w-0 rounded-xl border border-gray-200 bg-gray-50 p-5">
             <div class="mb-6 text-center">
-                <span class="rounded-full bg-gray-200 px-8 py-2 text-xs font-semibold uppercase tracking-wider text-gray-600">
+                <span
+                    class="rounded-full bg-gray-200 px-8 py-2 text-xs font-semibold uppercase tracking-wider text-gray-600">
                     {{ __('messages.seat_layout.front') }}
                 </span>
             </div>
 
             <div class="overflow-x-auto">
                 <div class="mx-auto w-fit">
-                    <div
-                        class="grid gap-2"
-                        :style="`grid-template-columns: repeat(${columns}, 48px)`"
-                    >
-                        <template
-                            x-for="cell in getCells()"
-                            :key="`${activeDeck}-${cell.row}-${cell.column}`"
-                        >
-                            <button
-                                type="button"
-                                @click="selectSeat(cell.row, cell.column)"
+                    <div class="grid gap-2" :style="`grid-template-columns: repeat(${columns}, 48px)`">
+                        <template x-for="cell in getCells()" :key="`${activeDeck}-${cell.row}-${cell.column}`">
+                            <button type="button" @click="selectSeat(cell.row, cell.column)"
                                 :class="{
-                                    'border-blue-950 bg-blue-950 text-white': selectedSeat?.row_number === cell.row && selectedSeat?.column_number === cell.column,
-                                    'border-blue-200 bg-blue-50 text-blue-900': getSeat(cell.row, cell.column) && !(selectedSeat?.row_number === cell.row && selectedSeat?.column_number === cell.column),
-                                    'border-gray-300 bg-white text-gray-400 hover:border-blue-400': !getSeat(cell.row, cell.column) && !(selectedSeat?.row_number === cell.row && selectedSeat?.column_number === cell.column)
+                                    'border-blue-950 bg-blue-950 text-white': selectedSeat?.row_number === cell.row &&
+                                        selectedSeat?.column_number === cell.column,
+                                    'border-blue-200 bg-blue-50 text-blue-900': getSeat(cell.row, cell.column) && !(
+                                        selectedSeat?.row_number === cell.row && selectedSeat?.column_number ===
+                                        cell.column),
+                                    'border-gray-300 bg-white text-gray-400 hover:border-blue-400': !getSeat(cell.row,
+                                        cell.column) && !(selectedSeat?.row_number === cell.row && selectedSeat
+                                        ?.column_number === cell.column)
                                 }"
-                                class="flex h-12 w-12 flex-col items-center justify-center rounded-lg border text-xs font-semibold transition"
-                            >
+                                class="flex h-12 w-12 flex-col items-center justify-center rounded-lg border text-xs font-semibold transition">
                                 <span
-                                    x-text="getSeat(cell.row, cell.column)?.seat_code ?? `${cell.row}-${cell.column}`"
-                                ></span>
+                                    x-text="getSeat(cell.row, cell.column)?.seat_code ?? `${cell.row}-${cell.column}`"></span>
                             </button>
                         </template>
                     </div>
@@ -197,20 +176,13 @@
             </div>
 
             {{-- Selected Seat --}}
-            <div
-                x-show="selectedSeat"
-                x-cloak
-                class="rounded-xl border border-gray-200 bg-white p-5"
-            >
+            <div x-show="selectedSeat" x-cloak class="rounded-xl border border-gray-200 bg-white p-5">
                 <div class="mb-4">
                     <h3 class="text-sm font-semibold text-gray-900">
                         {{ __('messages.seat_layout.selected_seat') }}
                     </h3>
 
-                    <p
-                        class="mt-1 text-sm text-gray-500"
-                        x-text="selectedSeat?.seat_code"
-                    ></p>
+                    <p class="mt-1 text-sm text-gray-500" x-text="selectedSeat?.seat_code"></p>
                 </div>
 
                 <div class="space-y-4">
@@ -219,39 +191,25 @@
                             {{ __('messages.seat_layout.seat_type') }}
                         </label>
 
-                        <select
-                            x-model="selectedSeatClassId"
-                            @change="updateSeatClass()"
-                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-100"
-                        >
+                        <select x-model="selectedSeatClassId" @change="updateSeatClass()"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-100">
                             <option value="">Select seat type</option>
 
                             <template x-for="seatClass in seatClasses" :key="seatClass.id">
-                                <option
-                                    :value="seatClass.id"
-                                    x-text="seatClass.name"
-                                ></option>
+                                <option :value="seatClass.id" x-text="seatClass.name"></option>
                             </template>
                         </select>
                     </div>
 
                     <div class="flex flex-wrap justify-end gap-2">
-                        <button
-                            type="button"
-                            x-show="!getSelectedSeat()"
-                            @click="addSeat()"
+                        <button type="button" x-show="!getSelectedSeat()" @click="addSeat()"
                             :disabled="!selectedSeatClassId || getRemainingCapacity() <= 0"
-                            class="rounded-lg bg-blue-950 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
+                            class="rounded-lg bg-blue-950 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-50">
                             {{ __('messages.seat_layout.add_seat') }}
                         </button>
 
-                        <button
-                            type="button"
-                            x-show="getSelectedSeat()"
-                            @click="removeSeat()"
-                            class="rounded-lg border border-red-200 px-4 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50"
-                        >
+                        <button type="button" x-show="getSelectedSeat()" @click="removeSeat()"
+                            class="rounded-lg border border-red-200 px-4 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50">
                             {{ __('messages.seat_layout.remove_seat') }}
                         </button>
                     </div>
@@ -259,10 +217,8 @@
             </div>
 
             {{-- Empty Selection --}}
-            <div
-                x-show="!selectedSeat"
-                class="flex min-h-36 items-center justify-center rounded-xl border border-dashed border-gray-300 bg-white p-5 text-center"
-            >
+            <div x-show="!selectedSeat"
+                class="flex min-h-36 items-center justify-center rounded-xl border border-dashed border-gray-300 bg-white p-5 text-center">
                 <p class="text-sm text-gray-400">
                     Select a seat from the layout to configure it.
                 </p>
@@ -274,10 +230,7 @@
                     Total Seats
                 </p>
 
-                <p
-                    class="text-lg font-semibold text-gray-900"
-                    x-text="seats.length"
-                ></p>
+                <p class="text-lg font-semibold text-gray-900" x-text="seats.length"></p>
             </div>
         </div>
     </div>
@@ -285,281 +238,269 @@
     {{-- Hidden Inputs --}}
     <template x-for="(seat, index) in seats" :key="seat.seat_code">
         <div>
-            <input
-                type="hidden"
-                :name="`seats[${index}][seat_code]`"
-                :value="seat.seat_code"
-            >
+            <input type="hidden" :name="`seats[${index}][seat_code]`" :value="seat.seat_code">
 
-            <input
-                type="hidden"
-                :name="`seats[${index}][row_number]`"
-                :value="seat.row_number"
-            >
+            <input type="hidden" :name="`seats[${index}][row_number]`" :value="seat.row_number">
 
-            <input
-                type="hidden"
-                :name="`seats[${index}][column_number]`"
-                :value="seat.column_number"
-            >
+            <input type="hidden" :name="`seats[${index}][column_number]`" :value="seat.column_number">
 
-            <input
-                type="hidden"
-                :name="`seats[${index}][deck]`"
-                :value="seat.deck"
-            >
+            <input type="hidden" :name="`seats[${index}][deck]`" :value="seat.deck">
 
-            <input
-                type="hidden"
-                :name="`seats[${index}][seat_class_id]`"
-                :value="seat.seat_class_id"
-            >
+            <input type="hidden" :name="`seats[${index}][seat_class_id]`" :value="seat.seat_class_id">
         </div>
     </template>
 </div>
 
 <script>
+    document.addEventListener('alpine:init', () => {
+        Alpine.data('seatLayout', (seatClasses, oldSeats = [], messages = {}) => ({
+            seatClasses,
+            messages,
 
-document.addEventListener('alpine:init', () => {
-    Alpine.data('seatLayout', (seatClasses, oldSeats = [], messages = {}) => ({
-        seatClasses,
-        messages,
+            lowerCapacity: 0,
+            upperCapacity: 0,
 
-        lowerCapacity: 0,
-        upperCapacity: 0,
+            deckLayouts: {
+                lower: {
+                    rows: 5,
+                    columns: 4
+                },
+                upper: {
+                    rows: 3,
+                    columns: 4
+                },
+            },
 
-        deckLayouts: {
-            lower: { rows: 5, columns: 4 },
-            upper: { rows: 3, columns: 4 },
-        },
+            activeDeck: 'lower',
 
-        activeDeck: 'lower',
+            seats: oldSeats.map(seat => ({
+                ...seat,
+                row_number: Number(seat.row_number),
+                column_number: Number(seat.column_number),
+                seat_class_id: Number(seat.seat_class_id),
+            })),
 
-        seats: oldSeats.map(seat => ({
-            ...seat,
-            row_number: Number(seat.row_number),
-            column_number: Number(seat.column_number),
-            seat_class_id: Number(seat.seat_class_id),
-        })),
+            selectedSeat: null,
+            selectedSeatClassId: '',
 
-        selectedSeat: null,
-        selectedSeatClassId: '',
-
-        init() {
-            if (this.seats.length > 0) {
-                this.activeDeck = this.seats.some(seat => seat.deck === 'lower')
-                    ? 'lower'
-                    : 'upper';
-            }
-        },
-
-        get rows() {
-            return this.deckLayouts[this.activeDeck].rows;
-        },
-
-        set rows(value) {
-            this.deckLayouts[this.activeDeck].rows = Number(value);
-        },
-
-        get columns() {
-            return this.deckLayouts[this.activeDeck].columns;
-        },
-
-        set columns(value) {
-            this.deckLayouts[this.activeDeck].columns = Number(value);
-        },
-
-        isDoubleDecker() {
-            return this.upperCapacity > 0;
-        },
-
-        getCapacity(deck = this.activeDeck) {
-            return deck === 'lower'
-                ? this.lowerCapacity
-                : this.upperCapacity;
-        },
-
-        getSeatCount(deck = this.activeDeck) {
-            return this.seats.filter(seat => seat.deck === deck).length;
-        },
-
-        getRemainingCapacity(deck = this.activeDeck) {
-            return Math.max(
-                0,
-                this.getCapacity(deck) - this.getSeatCount(deck)
-            );
-        },
-
-        getCells() {
-            const cells = [];
-
-            for (let row = 1; row <= this.rows; row++) {
-                for (let column = 1; column <= this.columns; column++) {
-                    cells.push({ row, column });
+            init() {
+                if (this.seats.length > 0) {
+                    this.activeDeck = this.seats.some(seat => seat.deck === 'lower') ?
+                        'lower' :
+                        'upper';
                 }
-            }
+            },
 
-            return cells;
-        },
+            get rows() {
+                return this.deckLayouts[this.activeDeck].rows;
+            },
 
-        getSeat(row, column) {
-            return this.seats.find(seat =>
-                seat.deck === this.activeDeck &&
-                seat.row_number === row &&
-                seat.column_number === column
-            );
-        },
+            set rows(value) {
+                this.deckLayouts[this.activeDeck].rows = Number(value);
+            },
 
-        selectSeat(row, column) {
-            const seat = this.getSeat(row, column);
+            get columns() {
+                return this.deckLayouts[this.activeDeck].columns;
+            },
 
-            this.selectedSeat = {
-                row_number: row,
-                column_number: column,
-                deck: this.activeDeck,
-                seat_code: `${this.activeDeck === 'lower' ? 'L' : 'U'}-R${row}C${column}`,
-            };
+            set columns(value) {
+                this.deckLayouts[this.activeDeck].columns = Number(value);
+            },
 
-            this.selectedSeatClassId = seat
-                ? String(seat.seat_class_id)
-                : '';
-        },
+            isDoubleDecker() {
+                return this.upperCapacity > 0;
+            },
 
-        getSelectedSeat() {
-            if (!this.selectedSeat) return null;
+            getCapacity(deck = this.activeDeck) {
+                return deck === 'lower' ?
+                    this.lowerCapacity :
+                    this.upperCapacity;
+            },
 
-            return this.seats.find(seat =>
-                seat.deck === this.selectedSeat.deck &&
-                seat.row_number === this.selectedSeat.row_number &&
-                seat.column_number === this.selectedSeat.column_number
-            );
-        },
+            getSeatCount(deck = this.activeDeck) {
+                return this.seats.filter(seat => seat.deck === deck).length;
+            },
 
-        addSeat() {
-            if (!this.selectedSeat || !this.selectedSeatClassId) return;
+            getRemainingCapacity(deck = this.activeDeck) {
+                return Math.max(
+                    0,
+                    this.getCapacity(deck) - this.getSeatCount(deck)
+                );
+            },
 
-            if (this.getSelectedSeat()) return;
+            getCells() {
+                const cells = [];
 
-            if (this.getRemainingCapacity() <= 0) return;
+                for (let row = 1; row <= this.rows; row++) {
+                    for (let column = 1; column <= this.columns; column++) {
+                        cells.push({
+                            row,
+                            column
+                        });
+                    }
+                }
 
-            this.seats.push({
-                ...this.selectedSeat,
-                seat_class_id: Number(this.selectedSeatClassId),
-            });
-        },
+                return cells;
+            },
 
-        updateSeatClass() {
-            const seat = this.getSelectedSeat();
+            getSeat(row, column) {
+                return this.seats.find(seat =>
+                    seat.deck === this.activeDeck &&
+                    seat.row_number === row &&
+                    seat.column_number === column
+                );
+            },
 
-            if (!seat || !this.selectedSeatClassId) return;
+            selectSeat(row, column) {
+                const seat = this.getSeat(row, column);
 
-            seat.seat_class_id = Number(this.selectedSeatClassId);
-        },
+                this.selectedSeat = {
+                    row_number: row,
+                    column_number: column,
+                    deck: this.activeDeck,
+                    seat_code: `${this.activeDeck === 'lower' ? 'L' : 'U'}-R${row}C${column}`,
+                };
 
-        removeSeat() {
-            const seat = this.getSelectedSeat();
+                this.selectedSeatClassId = seat ?
+                    String(seat.seat_class_id) :
+                    '';
+            },
 
-            if (!seat) return;
+            getSelectedSeat() {
+                if (!this.selectedSeat) return null;
 
-            this.seats = this.seats.filter(item => item !== seat);
+                return this.seats.find(seat =>
+                    seat.deck === this.selectedSeat.deck &&
+                    seat.row_number === this.selectedSeat.row_number &&
+                    seat.column_number === this.selectedSeat.column_number
+                );
+            },
 
-            this.selectedSeat = null;
-            this.selectedSeatClassId = '';
-        },
+            addSeat() {
+                if (!this.selectedSeat || !this.selectedSeatClassId) return;
 
-        changeDeck(deck) {
-            if (deck === 'upper' && !this.isDoubleDecker()) return;
+                if (this.getSelectedSeat()) return;
 
-            this.activeDeck = deck;
-            this.selectedSeat = null;
-            this.selectedSeatClassId = '';
-        },
+                if (this.getRemainingCapacity() <= 0) return;
 
-        handleBusTypeChange({
-            lowerCapacity = 0,
-            upperCapacity = 0,
-        } = {}) {
-            this.lowerCapacity = Number(lowerCapacity);
-            this.upperCapacity = Number(upperCapacity);
+                this.seats.push({
+                    ...this.selectedSeat,
+                    seat_class_id: Number(this.selectedSeatClassId),
+                });
+            },
 
-            if (!this.isDoubleDecker()) {
-                this.seats = this.seats.filter(
-                    seat => seat.deck !== 'upper'
+            updateSeatClass() {
+                const seat = this.getSelectedSeat();
+
+                if (!seat || !this.selectedSeatClassId) return;
+
+                seat.seat_class_id = Number(this.selectedSeatClassId);
+            },
+
+            removeSeat() {
+                const seat = this.getSelectedSeat();
+
+                if (!seat) return;
+
+                this.seats = this.seats.filter(item => item !== seat);
+
+                this.selectedSeat = null;
+                this.selectedSeatClassId = '';
+            },
+
+            changeDeck(deck) {
+                if (deck === 'upper' && !this.isDoubleDecker()) return;
+
+                this.activeDeck = deck;
+                this.selectedSeat = null;
+                this.selectedSeatClassId = '';
+            },
+
+            handleBusTypeChange({
+                lowerCapacity = 0,
+                upperCapacity = 0,
+            } = {}) {
+                this.lowerCapacity = Number(lowerCapacity);
+                this.upperCapacity = Number(upperCapacity);
+
+                if (!this.isDoubleDecker()) {
+                    this.seats = this.seats.filter(
+                        seat => seat.deck !== 'upper'
+                    );
+
+                    this.activeDeck = 'lower';
+                }
+
+                this.selectedSeat = null;
+                this.selectedSeatClassId = '';
+
+                this.updateGridDimensions('lower');
+                this.updateGridDimensions('upper');
+            },
+
+            updateGridDimensions(deck) {
+                const capacity = this.getCapacity(deck);
+                const layout = this.deckLayouts[deck];
+
+                const existingRows = this.seats
+                    .filter(seat => seat.deck === deck)
+                    .reduce((max, seat) => Math.max(max, seat.row_number), 0);
+
+                layout.rows = Math.max(
+                    1,
+                    Math.ceil(capacity / layout.columns),
+                    existingRows
+                );
+            },
+
+            updateDimensions() {
+                this.rows = Math.max(1, Number(this.rows) || 1);
+                this.columns = Math.max(1, Number(this.columns) || 1);
+            },
+
+            validateSeatLayout() {
+                let message = '';
+
+                const lowerSeats = this.getSeatCount('lower');
+                const upperSeats = this.getSeatCount('upper');
+
+                const invalidPosition = this.seats.some(seat => {
+                    const layout = this.deckLayouts[seat.deck];
+
+                    return !layout ||
+                        seat.row_number < 1 ||
+                        seat.column_number < 1 ||
+                        seat.row_number > layout.rows ||
+                        seat.column_number > layout.columns;
+                });
+
+                const duplicatePosition = this.seats.some((seat, index) =>
+                    this.seats.findIndex(item =>
+                        item.deck === seat.deck &&
+                        item.row_number === seat.row_number &&
+                        item.column_number === seat.column_number
+                    ) !== index
                 );
 
-                this.activeDeck = 'lower';
-            }
+                if (this.seats.length === 0) {
+                    message = this.messages.seats_required;
+                } else if (this.seats.some(seat => !seat.seat_class_id)) {
+                    message = this.messages.seat_class_required;
+                } else if (invalidPosition || duplicatePosition) {
+                    message = this.messages.seat_position_invalid;
+                } else if (lowerSeats > this.lowerCapacity) {
+                    message = this.messages.lower_capacity_exceeded;
+                } else if (upperSeats > this.upperCapacity) {
+                    message = this.messages.upper_capacity_exceeded;
+                }
 
-            this.selectedSeat = null;
-            this.selectedSeatClassId = '';
+                this.$dispatch('seat-layout-validation', {
+                    valid: !message,
+                    message,
+                });
 
-            this.updateGridDimensions('lower');
-            this.updateGridDimensions('upper');
-        },
-
-        updateGridDimensions(deck) {
-            const capacity = this.getCapacity(deck);
-            const layout = this.deckLayouts[deck];
-
-            const existingRows = this.seats
-                .filter(seat => seat.deck === deck)
-                .reduce((max, seat) => Math.max(max, seat.row_number), 0);
-
-            layout.rows = Math.max(
-                1,
-                Math.ceil(capacity / layout.columns),
-                existingRows
-            );
-        },
-
-        updateDimensions() {
-            this.rows = Math.max(1, Number(this.rows) || 1);
-            this.columns = Math.max(1, Number(this.columns) || 1);
-        },
-
-        validateSeatLayout() {
-            let message = '';
-
-            const lowerSeats = this.getSeatCount('lower');
-            const upperSeats = this.getSeatCount('upper');
-
-            const invalidPosition = this.seats.some(seat => {
-                const layout = this.deckLayouts[seat.deck];
-
-                return !layout ||
-                    seat.row_number < 1 ||
-                    seat.column_number < 1 ||
-                    seat.row_number > layout.rows ||
-                    seat.column_number > layout.columns;
-            });
-
-            const duplicatePosition = this.seats.some((seat, index) =>
-                this.seats.findIndex(item =>
-                    item.deck === seat.deck &&
-                    item.row_number === seat.row_number &&
-                    item.column_number === seat.column_number
-                ) !== index
-            );
-
-            if (this.seats.length === 0) {
-                message = this.messages.seats_required;
-            } else if (this.seats.some(seat => !seat.seat_class_id)) {
-                message = this.messages.seat_class_required;
-            } else if (invalidPosition || duplicatePosition) {
-                message = this.messages.seat_position_invalid;
-            } else if (lowerSeats > this.lowerCapacity) {
-                message = this.messages.lower_capacity_exceeded;
-            } else if (upperSeats > this.upperCapacity) {
-                message = this.messages.upper_capacity_exceeded;
-            }
-
-            this.$dispatch('seat-layout-validation', {
-                valid: !message,
-                message,
-            });
-
-            return !message;
-        },
-    }));
-});
+                return !message;
+            },
+        }));
+    });
 </script>
