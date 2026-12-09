@@ -47,6 +47,11 @@ return [
         'date' => 'Please enter a valid date.',
         'after_or_equal' => 'The end date must not be earlier than the start date.',
         'exists' => 'The selected value is invalid.',
+        'seats_required' => 'Please add at least one seat.',
+        'seat_class_required' => 'Please select a seat type for every seat.',
+        'seat_position_invalid' => 'One or more seat positions are invalid.',
+        'lower_capacity_exceeded' => 'Lower deck seat capacity has been exceeded.',
+        'upper_capacity_exceeded' => 'Upper deck seat capacity has been exceeded.',
     ],
 
     'menu' => [
@@ -299,5 +304,26 @@ return [
         'printed_at' => 'Printed at',
         'detail_title' => 'Trip :code',
         'summary' => ':trips trips · :tickets tickets · Rp :revenue',
+    ],
+
+    'seat_layout' => [
+        'title' => 'Seat Layout',
+        'description' => 'Configure the seat positions and seat types for this fleet.',
+        'lower_deck' => 'Lower Deck',
+        'upper_deck' => 'Upper Deck',
+        'seat_capacity' => 'Seat Capacity',
+        'seats' => 'seats',
+        'remaining' => 'remaining',
+        'rows' => 'Rows',
+        'columns' => 'Columns',
+        'seat_type' => 'Seat Type',
+        'add_seat' => 'Add Seat',
+        'remove_seat' => 'Remove Seat',
+        'front' => 'Front',
+        'available' => 'Available',
+        'occupied' => 'Occupied',
+        'selected' => 'Selected',
+        'selected_seat' => 'Selected Seat',
+        'seat_already_added' => 'This seat has already been added.',
     ],
 ];

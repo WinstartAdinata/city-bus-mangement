@@ -3,21 +3,23 @@
     'label',
     'options',
     'value' => '',
+    'rules' => [],
     'required' => false,
     'lowerCapacityField' => null,
     'upperCapacityField' => null,
 ])
 
 <div class="space-y-1.5">
-    <label for="{{ $name }}" class="block text-sm font-medium text-gray-700">
+    <x-form.label :for="$name" :required="$required">
         {{ $label }}
-    </label>
+    </x-form.label>
 
-    <select id="{{ $name }}" name="{{ $name }}" @required($required)
+    <select id="{{ $name }}" name="{{ $name }}" @required($required) data-rules="{{ json_encode($rules) }}"
         {{ $attributes->merge([
             'class' =>
                 'w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-blue-900 focus:ring-2 focus:ring-blue-100',
-        ]) }}>
+        ]) }}
+        :class="errors['{{ $name }}'] ? 'border-red-500 focus:border-red-500 focus:ring-red-100' : ''">
         <option value="">
             Select {{ strtolower($label) }}
         </option>
@@ -32,7 +34,5 @@
         @endforeach
     </select>
 
-    @error($name)
-        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-    @enderror
+    <x-form.error :name="$name" />
 </div>

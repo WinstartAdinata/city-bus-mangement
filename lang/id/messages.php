@@ -47,6 +47,11 @@ return [
         'date' => 'Masukkan tanggal yang valid.',
         'after_or_equal' => 'Tanggal akhir tidak boleh lebih awal dari tanggal awal.',
         'exists' => 'Nilai yang dipilih tidak valid.',
+        'seats_required' => 'Silakan tambahkan minimal satu kursi.',
+        'seat_class_required' => 'Silakan pilih tipe untuk setiap kursi.',
+        'seat_position_invalid' => 'Terdapat posisi kursi yang tidak valid.',
+        'lower_capacity_exceeded' => 'Jumlah kursi dek bawah melebihi kapasitas.',
+        'upper_capacity_exceeded' => 'Jumlah kursi dek atas melebihi kapasitas.',
     ],
 
     'menu' => [
@@ -299,5 +304,26 @@ return [
         'printed_at' => 'Dicetak pada',
         'detail_title' => 'Trip :code',
         'summary' => ':trips trip · :tickets tiket · Rp :revenue',
+    ],
+
+    'seat_layout' => [
+        'title' => 'Pengaturan Kursi',
+        'description' => 'Atur posisi dan tipe kursi untuk armada ini.',
+        'lower_deck' => 'Dek Bawah',
+        'upper_deck' => 'Dek Atas',
+        'seat_capacity' => 'Kapasitas Kursi',
+        'seats' => 'kursi',
+        'remaining' => 'tersisa',
+        'rows' => 'Jumlah Baris',
+        'columns' => 'Jumlah Kolom',
+        'seat_type' => 'Tipe Kursi',
+        'add_seat' => 'Tambah Kursi',
+        'remove_seat' => 'Hapus Kursi',
+        'front' => 'Depan',
+        'available' => 'Tersedia',
+        'occupied' => 'Terisi',
+        'selected' => 'Dipilih',
+        'selected_seat' => 'Kursi Dipilih',
+        'seat_already_added' => 'Kursi ini sudah ditambahkan.',
     ],
 ];

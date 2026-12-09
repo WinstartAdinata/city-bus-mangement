@@ -1,6 +1,12 @@
 @extends('layouts.template')
 
 @section('content')
+    @php
+        $hasSeatErrors = collect(array_keys($errors->getBag('default')->getMessages()))->contains(
+            fn($key) => str_starts_with($key, 'seats'),
+        );
+    @endphp
+
     <div class="space-y-6">
         <div>
             <h1 class="text-2xl font-semibold text-gray-900">
@@ -15,161 +21,129 @@
         <div class="rounded-xl bg-white p-6 shadow-sm">
             <form action="{{ route('fleets.store') }}" method="POST" novalidate x-data="{
                 ...formValidation(@js(__('messages.validation'))),
-                step: 1,
 
-                get selectedBusTypeOption() {
-                    return this.$el.querySelector('[name=bus_type_id]')
-                        ?.selectedOptions[0];
+                showValidationErrors: false,
+                seatLayoutValid: false,
+                seatLayoutError: '',
+
+                selectedBusTypeId: @js(old('bus_type_id', '')),
+                busTypesData: @js($busTypes),
+
+                get selectedBusType() {
+                    return this.busTypesData.find(
+                        busType => busType.id == this.selectedBusTypeId
+                    );
+                },
+
+                get lowerCapacity() {
+                    return this.selectedBusType?.max_seat_lower ?? '';
+                },
+
+                get upperCapacity() {
+                    return this.selectedBusType?.max_seat_upper ?? 0;
                 },
 
                 get hasSelectedBusType() {
-                    return !!this.selectedBusTypeOption?.value;
-                }
+                    return this.selectedBusTypeId !== '';
+                },
+
+                init() {
+                    this.$nextTick(() => {
+                        this.dispatchBusTypeChanged();
+                    });
+                },
+
+                dispatchBusTypeChanged() {
+                    this.$dispatch('bus-type-changed', {
+                        lowerCapacity: Number(this.lowerCapacity || 0),
+                        upperCapacity: Number(this.upperCapacity || 0),
+                    });
+                },
+
+                handleBusTypeChange(event) {
+                    if (event.target.name !== 'bus_type_id') return;
+
+                    this.selectedBusTypeId = event.target.value;
+                    this.dispatchBusTypeChanged();
+                },
             }"
-                @submit="if (step === 1) { $event.preventDefault(); if (validateForm($refs.basicInformation)) step = 2; }"
-                class="space-y-6">
+                @change="handleBusTypeChange($event)"
+                @seat-layout-validation.window="
+                    seatLayoutValid = $event.detail.valid;
+                    seatLayoutError = $event.detail.message;
+                "
+                @submit="
+                    showValidationErrors = true;
+
+                    const basicInformationValid = validateForm($refs.basicInformation);
+
+                    $dispatch('validate-seat-layout');
+
+                    if (!basicInformationValid || !seatLayoutValid) {
+                        $event.preventDefault();
+                    }
+                "
+                class="space-y-8">
                 @csrf
 
-                {{-- Step Indicator --}}
-                <div class="flex items-center gap-3">
-                    <div class="flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold"
-                        :class="step === 1 ?
-                            'bg-blue-950 text-white' :
-                            'bg-blue-100 text-blue-950'">
-                        1
-                    </div>
-
-                    <div class="h-px flex-1 bg-gray-200"></div>
-
-                    <div class="flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold"
-                        :class="step === 2 ?
-                            'bg-blue-950 text-white' :
-                            'bg-gray-100 text-gray-500'">
-                        2
-                    </div>
-                </div>
-
-                {{-- Step 1: Basic Information --}}
-                <div x-show="step === 1" x-ref="basicInformation" class="space-y-6">
+                {{-- Basic Information --}}
+                <section x-ref="basicInformation" class="space-y-6">
                     <div>
                         <h2 class="text-lg font-semibold text-gray-900">
-                            {{ __('messages.fleet.basic_information') }}
+                            Basic Information
                         </h2>
 
                         <p class="mt-1 text-sm text-gray-500">
-                            Enter the basic information of the bus.
+                            Enter the basic information of this fleet.
                         </p>
                     </div>
 
                     <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-                        <x-form.input name="name" :label="__('messages.fleet.name')" :rules="['required' => true, 'max' => 25]" :required="true" :value="old('name')"
-                            maxlength="25" />
+                        <x-form.input name="name" :label="__('messages.fleet.name')" :rules="['required' => true, 'max' => 25]" required />
 
-                        <x-form.input name="brand" :label="__('messages.fleet.brand')" :rules="['required' => true, 'max' => 25]" :required="true" :value="old('brand')"
-                            maxlength="25" />
+                        <x-form.select name="brand" :label="__('messages.fleet.brand')" :options="$brands" :rules="['required' => true]" required />
 
-                        <x-form.input name="plate_number" :label="__('messages.fleet.plate_number')" :rules="['required' => true]" :required="true"
-                            :value="old('plate_number')" />
+                        <x-form.input name="plate_number" :label="__('messages.fleet.plate_number')" :rules="['required' => true, 'max' => 25]" required />
 
-                        <x-form.input name="color" :label="__('messages.fleet.color')" :rules="['required' => true, 'max' => 25]" :required="true"
-                            :value="old('color')" maxlength="25" />
+                        <x-form.select name="color" :label="__('messages.fleet.color')" :options="$colors" :rules="['required' => true]" required />
 
-                        <div>
-                            <x-form.label for="bus_type_id" required>
-                                {{ __('messages.fleet.type') }}
-                            </x-form.label>
+                        <x-form.select name="bus_type_id" :label="__('messages.fleet.type')" :options="$busTypes" :rules="['required' => true]"
+                            lower-capacity-field="max_seat_lower" upper-capacity-field="max_seat_upper" required />
 
-                            <select id="bus_type_id" name="bus_type_id" data-rules='{"required":true}'
-                                @change="$dispatch('bus-type-changed')"
-                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-950 focus:outline-none focus:ring-1 focus:ring-blue-950">
-                                <option value="">
-                                    {{ __('messages.fleet.select_type') }}
-                                </option>
+                        <div x-show="hasSelectedBusType" x-cloak class="grid grid-cols-2 gap-4">
+                            <x-form.input name="lower_capacity" label="Lower Capacity" disabled ::value="lowerCapacity ? lowerCapacity + ' seats' : ''" />
 
-                                @foreach ($busTypes as $busType)
-                                    <option value="{{ $busType->id }}" data-lower-capacity="{{ $busType->max_seat_lower }}"
-                                        data-upper-capacity="{{ $busType->max_seat_upper }}" @selected(old('bus_type_id') == $busType->id)>
-                                        {{ $busType->name }}
-                                    </option>
-                                @endforeach
-                            </select>
-
-                            <x-form.error name="bus_type_id" />
+                            <x-form.input name="upper_capacity" label="Upper Capacity" disabled ::value="Number(upperCapacity) > 0 ? upperCapacity + ' seats' : 'Not Available'" />
                         </div>
                     </div>
+                </section>
 
-                    {{-- Selected Bus Type Capacity --}}
-                    <div class="rounded-lg bg-blue-50 p-4">
-                        <template x-if="hasSelectedBusType">
-                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                <div>
-                                    <p class="text-sm text-gray-500">
-                                        Lower Deck Capacity
-                                    </p>
-
-                                    <p class="mt-1 font-semibold text-gray-900"
-                                        x-text="selectedBusTypeOption.dataset.lowerCapacity + ' seats'"></p>
-                                </div>
-
-                                <div>
-                                    <p class="text-sm text-gray-500">
-                                        Upper Deck Capacity
-                                    </p>
-
-                                    <p class="mt-1 font-semibold text-gray-900"
-                                        x-text="Number(selectedBusTypeOption.dataset.upperCapacity) > 0
-                                            ? selectedBusTypeOption.dataset.upperCapacity + ' seats'
-                                            : 'Not available'">
-                                    </p>
-                                </div>
-                            </div>
-                        </template>
-
-                        <template x-if="!hasSelectedBusType">
-                            <p class="text-sm text-gray-500">
-                                Select a bus type to see its seat capacity.
-                            </p>
-                        </template>
-                    </div>
-
-                    <div class="flex justify-end gap-3 border-t border-gray-200 pt-5">
-                        <a href="{{ route('fleets.index') }}"
-                            class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
-                            {{ __('messages.menu.cancel') }}
-                        </a>
-
-                        <button type="button" @click="if (validateForm($refs.basicInformation)) step = 2"
-                            class="rounded-lg bg-blue-950 px-5 py-2 text-sm font-medium text-white hover:bg-blue-900">
-                            {{ __('messages.fleet.next') }}
-                        </button>
-                    </div>
-                </div>
-
-                {{-- Step 2: Seat Layout --}}
-                <div x-show="step === 2" x-cloak class="space-y-6">
-                    <div>
-                        <h2 class="text-lg font-semibold text-gray-900">
-                            {{ __('messages.fleet.seat_layout') }}
-                        </h2>
-
-                        <p class="mt-1 text-sm text-gray-500">
-                            Configure the seats for each available deck.
-                        </p>
-                    </div>
-
+                {{-- Seat Layout --}}
+                <section x-show="hasSelectedBusType || @js($hasSeatErrors)" x-cloak
+                    class="space-y-6 border-t border-gray-100 pt-6">
                     <x-seat-layout :seat-classes="$seatClasses" />
 
-                    <div class="flex justify-end gap-3 border-t border-gray-200 pt-5">
-                        <button type="button" @click="step = 1"
-                            class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
-                            {{ __('messages.fleet.back') }}
-                        </button>
+                    <p x-show="showValidationErrors && seatLayoutError" x-cloak x-text="seatLayoutError"
+                        class="text-sm text-red-600"></p>
 
-                        <button type="submit"
-                            class="rounded-lg bg-blue-950 px-5 py-2 text-sm font-medium text-white hover:bg-blue-900">
-                            {{ __('messages.fleet.save') }}
-                        </button>
-                    </div>
+                    {{-- Laravel Seat Layout Errors --}}
+                    @foreach ($errors->getBag('default')->getMessages() as $field => $messages)
+                        @if (str_starts_with($field, 'seats'))
+                            @foreach ($messages as $message)
+                                <p class="text-sm text-red-600">
+                                    {{ $message }}
+                                </p>
+                            @endforeach
+                        @endif
+                    @endforeach
+                </section>
+
+                {{-- Actions --}}
+                <div class="flex justify-end border-t border-gray-100 pt-5">
+                    <button type="submit"
+                        class="rounded-lg bg-blue-950 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-900">
+                        Save Fleet
+                    </button>
                 </div>
             </form>
         </div>
