@@ -31,50 +31,58 @@ Route::middleware('guest')->group(function () {
 // Authenticated Routes
 Route::middleware('auth')->group(function () {
 
-    // Dashboard
-    Route::get('/dashboard', [DashboardController::class, 'index'])
-        ->name('dashboard.index');
-
-    // Fleet Management
-    Route::resource('fleets', FleetController::class)
-        ->except('show');
-
-    // Route Management
-    Route::resource('routes', RouteController::class)
-        ->except('show');
-
-    // Schedule & Trip
-    Route::resource('trips', TripController::class)->except(['show']);
-
-    // Seat Management
-    Route::resource('seats', SeatController::class)->except(['show']);
-
-    // Payment Methods
-    Route::resource('payment-methods', PaymentMethodController::class)->except('show')
-        ->parameters(['payment-methods' => 'paymentMethod']);
-
-    // Booking
-    Route::view('/bookings', 'bookings.index')
-        ->name('bookings.index');
-
-    // Transaction Report
-    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
-    Route::get('/reports/print', [ReportController::class, 'print'])->name('reports.print');
-    Route::get('/reports/trips/{trip}', [ReportController::class, 'show'])->name('reports.show');
-
-    // Account Management
-    Route::resource('accounts', AccountController::class);
-
-    // Change Password
-    Route::get('/change-password', [PasswordController::class, 'edit'])
-        ->name('password.edit');
-
-    Route::put('/change-password', [PasswordController::class, 'update'])
-        ->name('password.update');
-
-    // Logout
+    // Logout (semua role)
     Route::post('/logout', [LoginController::class, 'destroy'])
         ->name('logout');
+
+    // ==================== ADMIN ====================
+    Route::middleware('role:admin')->group(function () {
+
+        // Account Management
+        Route::resource('accounts', AccountController::class);
+    });
+
+    // ==================== USER ====================
+    Route::middleware('role:user')->group(function () {
+
+        // Dashboard
+        Route::get('/dashboard', [DashboardController::class, 'index'])
+            ->name('dashboard.index');
+
+        // Fleet Management
+        Route::resource('fleets', FleetController::class)
+            ->except('show');
+
+        // Route Management
+        Route::resource('routes', RouteController::class)
+            ->except('show');
+
+        // Schedule & Trip
+        Route::resource('trips', TripController::class)->except(['show']);
+
+        // Seat Management
+        Route::resource('seats', SeatController::class)->except(['show']);
+
+        // Payment Methods
+        Route::resource('payment-methods', PaymentMethodController::class)->except('show')
+            ->parameters(['payment-methods' => 'paymentMethod']);
+
+        // Booking
+        Route::view('/bookings', 'bookings.index')
+            ->name('bookings.index');
+
+        // Transaction Report
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/print', [ReportController::class, 'print'])->name('reports.print');
+        Route::get('/reports/trips/{trip}', [ReportController::class, 'show'])->name('reports.show');
+
+        // Change Password
+        Route::get('/change-password', [PasswordController::class, 'edit'])
+            ->name('password.edit');
+
+        Route::put('/change-password', [PasswordController::class, 'update'])
+            ->name('password.update');
+    });
 });
 
 // Language Switcher
