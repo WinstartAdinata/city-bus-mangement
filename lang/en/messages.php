@@ -210,6 +210,9 @@ return [
         'updated' => 'The seat has been updated successfully.',
         'deleted' => 'The seat has been deleted successfully.',
         'in_use' => 'This seat cannot be deleted because it is currently being used.',
+        'name_placeholder' => 'Enter seat type name',
+        'price_placeholder' => 'Enter seat price',
+        'child_discount_placeholder' => 'Enter child discount percentage',
     ],
 
     'trip' => [
@@ -288,7 +291,6 @@ return [
         'created' => 'Fleet created successfully.',
         'updated' => 'Fleet updated successfully.',
     ],
-
 
     'report' => [
         'title' => 'Transaction Report',

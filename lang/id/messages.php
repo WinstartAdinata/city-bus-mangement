@@ -210,6 +210,9 @@ return [
         'updated' => 'Data kursi berhasil diperbarui.',
         'deleted' => 'Data kursi berhasil dihapus.',
         'in_use' => 'Data kursi tidak dapat dihapus karena masih digunakan oleh satu atau lebih kursi bus.',
+        'name_placeholder' => 'Masukkan nama tipe kursi',
+        'price_placeholder' => 'Masukkan harga kursi',
+        'child_discount_placeholder' => 'Masukkan persentase diskon anak',
     ],
 
     'trip' => [
