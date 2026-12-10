@@ -8,16 +8,16 @@
     'colspan' => 1,
 ])
 
-<div class="overflow-hidden rounded-xl bg-white shadow-sm">
+<div class="card overflow-hidden">
 
-    <div class="flex flex-col justify-between gap-4 border-b border-gray-200 p-5 sm:flex-row sm:items-center">
+    <div class="flex flex-col justify-between gap-4 border-b border-line p-5 sm:flex-row sm:items-center">
         <div class="min-w-0">
-            <h2 class="text-lg font-semibold text-blue-950">
+            <h2 class="card-title">
                 {{ $title }}
             </h2>
 
             @if ($description)
-                <p class="mt-1 text-sm text-gray-500">
+                <p class="mt-1 text-sm text-muted">
                     {{ $description }}
                 </p>
             @endif
@@ -28,31 +28,30 @@
                 {{ $actions }}
             </div>
         @elseif ($addRoute)
-            <a href="{{ route($addRoute) }}"
-                class="inline-flex shrink-0 items-center justify-center rounded-lg bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700 transition hover:bg-blue-100">
+            <a href="{{ route($addRoute) }}" class="btn btn-sm btn-soft shrink-0">
                 + {{ $addLabel }}
             </a>
         @endif
     </div>
 
     @if (isset($filters))
-        <div class="border-b border-gray-200 bg-gray-50 p-5">
+        <div class="border-b border-line bg-surface-muted p-5">
             {{ $filters }}
         </div>
     @endif
 
     <div class="overflow-x-auto">
-        <table class="w-full table-fixed text-left text-sm text-gray-600">
-            <thead class="bg-gray-50 text-xs uppercase text-gray-500">
+        <table class="w-full table-fixed text-left text-sm text-body">
+            <thead class="table-head">
                 <tr>
                     {{ $head }}
                 </tr>
             </thead>
 
-            <tbody class="divide-y divide-gray-100">
+            <tbody class="divide-y divide-line-soft">
                 @if ($isEmpty)
                     <tr>
-                        <td colspan="{{ $colspan }}" class="px-6 py-10 text-center text-gray-400">
+                        <td colspan="{{ $colspan }}" class="px-6 py-10 text-center text-subtle">
                             {{ $emptyMessage }}
                         </td>
                     </tr>
@@ -64,7 +63,7 @@
     </div>
 
     @if (isset($pagination))
-        <div class="border-t border-gray-200 px-5 py-4">
+        <div class="border-t border-line px-5 py-4">
             {{ $pagination }}
         </div>
     @endif

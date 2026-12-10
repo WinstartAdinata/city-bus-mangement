@@ -16,11 +16,7 @@
     </x-form.label>
 
     <select id="{{ $name }}" name="{{ $name }}" @required($required) data-rules="{{ json_encode($rules) }}"
-        {{ $attributes->merge([
-            'class' =>
-                'w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-blue-900 focus:ring-2 focus:ring-blue-100',
-        ]) }}
-        :class="errors['{{ $name }}'] ? 'border-red-500 focus:border-red-500 focus:ring-red-100' : ''">
+        {{ $attributes->merge(['class' => 'input']) }} :class="errors['{{ $name }}'] ? 'input-error' : ''">
 
         <option value="">
             {{ __('messages.form.select') }} {{ strtolower($label) }}
