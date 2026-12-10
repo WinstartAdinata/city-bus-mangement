@@ -2,8 +2,11 @@
 
 namespace App\Services\Fleet;
 
+use App\Enums\BusBrand;
+use App\Enums\BusColor;
 use App\Models\BusType;
 use App\Models\SeatClass;
+use Illuminate\Support\Collection;
 
 class GetFleetOptionService
 {
@@ -12,19 +15,16 @@ class GetFleetOptionService
         return [
             'busTypes' => BusType::orderBy('name')->get(),
             'seatClasses' => SeatClass::orderBy('name')->get(),
-            'brands' => [
-                (object) ['id' => 1, 'name' => 'Toyota'],
-                (object) ['id' => 2, 'name' => 'Suzuki'],
-                (object) ['id' => 3, 'name' => 'Honda'],
-            ],
-
-            'colors' => [
-                (object) ['id' => 1, 'name' => 'White'],
-                (object) ['id' => 2, 'name' => 'Black'],
-                (object) ['id' => 3, 'name' => 'Blue'],
-                (object) ['id' => 4, 'name' => 'Red'],
-                (object) ['id' => 5, 'name' => 'Silver'],
-            ],
+            'brands' => $this->options(BusBrand::values()),
+            'colors' => $this->options(BusColor::values()),
         ];
+    }
+
+    private function options(array $names): Collection
+    {
+        return collect($names)
+            ->sort()
+            ->values()
+            ->map(fn(string $name) => (object) ['id' => $name, 'name' => $name]);
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Fleet;
 
+use App\Enums\BusBrand;
+use App\Enums\BusColor;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,14 +18,14 @@ class StoreFleetRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:25'],
-            'brand' => ['required', 'string', 'max:25'],
+            'brand' => ['required', Rule::enum(BusBrand::class)],
+            'color' => ['required', Rule::enum(BusColor::class)],
             'plate_number' => [
                 'required',
                 'string',
                 'max:255',
                 Rule::unique('buses', 'plate_number'),
             ],
-            'color' => ['required', 'string', 'max:25'],
             'bus_type_id' => [
                 'required',
                 'integer',

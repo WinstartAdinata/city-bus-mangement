@@ -45,18 +45,13 @@
                     selectedBusTypeId: @js(old('bus_type_id', $fleet->bus_type_id)),
                     busTypesData: @js($busTypes),
 
+                    lowerCapacity: '',
+                    upperCapacity: 0,
+
                     get selectedBusType() {
                         return this.busTypesData.find(
-                            busType => busType.id == this.selectedBusTypeId
+                            busType => String(busType.id) === String(this.selectedBusTypeId)
                         );
-                    },
-
-                    get lowerCapacity() {
-                        return this.selectedBusType?.max_seat_lower ?? '';
-                    },
-
-                    get upperCapacity() {
-                        return this.selectedBusType?.max_seat_upper ?? 0;
                     },
 
                     get hasSelectedBusType() {
@@ -64,9 +59,18 @@
                     },
 
                     init() {
+                        this.updateCapacity();
+
                         this.$nextTick(() => {
                             this.dispatchBusTypeChanged();
                         });
+                    },
+
+                    updateCapacity() {
+                        const busType = this.selectedBusType;
+
+                        this.lowerCapacity = busType?.max_seat_lower ?? '';
+                        this.upperCapacity = busType?.max_seat_upper ?? 0;
                     },
 
                     dispatchBusTypeChanged() {
@@ -80,6 +84,7 @@
                         if (event.target.name !== 'bus_type_id') return;
 
                         this.selectedBusTypeId = event.target.value;
+                        this.updateCapacity();
                         this.dispatchBusTypeChanged();
                     },
                 }" @change="handleBusTypeChange($event)" class="space-y-8">
@@ -100,23 +105,45 @@
                                 :rules="['required' => true, 'max' => 25]" required />
 
                             <x-form.select name="brand" :label="__('messages.fleet.brand')" :options="$brands" :value="$fleet->brand"
-                                :rules="['required' => true]" required />
+                                option-value="name" :rules="['required' => true]" required />
 
                             <x-form.input name="plate_number" :label="__('messages.fleet.plate_number')" :value="$fleet->plate_number" :placeholder="__('messages.fleet.plate_number_placeholder')"
                                 :rules="['required' => true, 'max' => 25]" required />
 
                             <x-form.select name="color" :label="__('messages.fleet.color')" :options="$colors" :value="$fleet->color"
-                                :rules="['required' => true]" required />
+                                option-value="name" :rules="['required' => true]" required />
 
                             <x-form.select name="bus_type_id" :label="__('messages.fleet.type')" :options="$busTypes" :value="$fleet->bus_type_id"
                                 :rules="['required' => true]" lower-capacity-field="max_seat_lower"
                                 upper-capacity-field="max_seat_upper" required />
 
                             <div x-show="hasSelectedBusType" x-cloak class="grid grid-cols-2 gap-4">
-                                <x-form.input name="lower_capacity" :label="__('messages.fleet.lower_capacity')" disabled ::value="lowerCapacity ? lowerCapacity + ' ' + @js(__('messages.fleet.seats')) : ''" />
+                                <div class="space-y-1.5">
+                                    <x-form.label for="lower_capacity">
+                                        {{ __('messages.fleet.lower_capacity') }}
+                                    </x-form.label>
 
-                                <x-form.input name="upper_capacity" :label="__('messages.fleet.upper_capacity')" disabled ::value="Number(upperCapacity) > 0 ? upperCapacity + ' ' + @js(__('messages.fleet.seats')) :
-                                    @js(__('messages.fleet.not_available'))" />
+                                    <div
+                                        class="w-full rounded-lg border border-gray-200 bg-gray-100 px-3 py-2.5 text-sm text-gray-500">
+                                        <span
+                                            x-text="lowerCapacity ? lowerCapacity + ' ' + @js(__('messages.fleet.seats')) : ''"></span>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-1.5">
+                                    <x-form.label for="upper_capacity">
+                                        {{ __('messages.fleet.upper_capacity') }}
+                                    </x-form.label>
+
+                                    <div
+                                        class="w-full rounded-lg border border-gray-200 bg-gray-100 px-3 py-2.5 text-sm text-gray-500">
+                                        <span
+                                            x-text="Number(upperCapacity) > 0
+                ? upperCapacity + ' ' + @js(__('messages.fleet.seats'))
+                : @js(__('messages.fleet.not_available'))">
+                                        </span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </section>

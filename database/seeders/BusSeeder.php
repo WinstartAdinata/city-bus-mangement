@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Enums\BusBrand;
+use App\Enums\BusColor;
 use App\Enums\SeatDeck;
 use App\Models\Bus;
 use App\Models\BusType;
@@ -20,9 +22,9 @@ class BusSeeder extends Seeder
         $buses = [
             [
                 'name' => 'Nusantara Jaya',
-                'brand' => 'Mercedes-Benz',
+                'brand' => BusBrand::Mitsubishi->value,
                 'type' => 'Big',
-                'color' => 'Blue',
+                'color' => BusColor::Blue->value,
                 'plate_number' => 'B 1234 CD',
                 'decks' => [
                     'lower' => [8, 4],
@@ -30,9 +32,9 @@ class BusSeeder extends Seeder
             ],
             [
                 'name' => 'Sinar Jaya',
-                'brand' => 'Scania',
+                'brand' => BusBrand::Toyota->value,
                 'type' => 'Double Decker',
-                'color' => 'Red',
+                'color' => BusColor::Red->value,
                 'plate_number' => 'B 5678 EF',
                 'decks' => [
                     'lower' => [6, 4],
@@ -41,9 +43,9 @@ class BusSeeder extends Seeder
             ],
             [
                 'name' => 'Dharma Trans',
-                'brand' => 'Hino',
+                'brand' => BusBrand::Suzuki->value,
                 'type' => 'Small',
-                'color' => 'White',
+                'color' => BusColor::White->value,
                 'plate_number' => 'B 9012 GH',
                 'decks' => [
                     'lower' => [5, 4],
@@ -111,7 +113,8 @@ class BusSeeder extends Seeder
             ? SeatDeck::Upper
             : SeatDeck::Lower;
 
-        $prefix = $deck === 'upper' ? 'U' : '';
+        // L = Lower Deck, U = Upper Deck
+        $prefix = $deck === 'upper' ? 'U' : 'L';
 
         for ($row = 1; $row <= $rows; $row++) {
             for ($column = 1; $column <= $columns; $column++) {
@@ -131,7 +134,7 @@ class BusSeeder extends Seeder
 
                 Seat::create([
                     'bus_id' => $bus->id,
-                    'seat_code' => $prefix . $row . chr(64 + $column),
+                    'seat_code' => "{$prefix}-R{$row}C{$column}",
                     'deck' => $seatDeck,
                     'row_number' => $row,
                     'column_number' => $column,

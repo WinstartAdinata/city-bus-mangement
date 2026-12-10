@@ -59,8 +59,10 @@ class CreateFleetService
             ]);
 
             foreach ($seats as $seat) {
+                $prefix = $seat['deck'] === 'upper' ? 'U' : 'L';
+
                 $bus->seats()->create([
-                    'seat_code' => $seat['seat_code'],
+                    'seat_code' => "{$prefix}-R{$seat['row_number']}C{$seat['column_number']}",
                     'row_number' => $seat['row_number'],
                     'column_number' => $seat['column_number'],
                     'deck' => $seat['deck'],
