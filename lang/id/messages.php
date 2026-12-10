@@ -268,7 +268,7 @@ return [
         'seat_configuration_description' => 'Atur konfigurasi kursi untuk bus ini.',
         'action' => 'Aksi',
         'add' => 'Tambah Bus',
-        'edit' => 'Edit',
+        'edit' => 'Ubah',
         'delete' => 'Hapus',
         'empty' => 'Data bus tidak ditemukan.',
         'create_title' => 'Tambah Bus Baru',
