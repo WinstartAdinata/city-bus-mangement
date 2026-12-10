@@ -1,5 +1,6 @@
 import Chart from "chart.js/auto";
 
+Chart.defaults.font.family = "'Inter', ui-sans-serif, system-ui, sans-serif";
 const dashboardData = window.dashboardData;
 
 if (dashboardData) {
