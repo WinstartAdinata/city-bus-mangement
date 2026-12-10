@@ -2,48 +2,37 @@
 
 @section('content')
     <x-table :title="__('messages.seat.title')" :description="__('messages.seat.description')" add-route="seats.create" :add-label="__('messages.seat.add')" :empty-message="__('messages.seat.empty')"
-        :is-empty="$seats->isEmpty()" :colspan="4">
+        :is-empty="$seats->isEmpty()" :colspan="5">
         <x-slot:head>
-            <th class="w-[8%] px-6 py-4 font-semibold">
-                {{ __('messages.seat.number') }}
-            </th>
-            <th class="w-[32%] px-6 py-4 font-semibold">
-                {{ __('messages.seat.name') }}
-            </th>
-            <th class="w-[25%] px-6 py-4 font-semibold">
-                {{ __('messages.seat.price') }}
-            </th>
-            <th class="w-[15%] px-6 py-4 font-semibold">
-                {{ __('messages.seat.child_discount') }}
-            </th>
-            <th class="w-[20%] px-6 py-4 text-center font-semibold">
-                {{ __('messages.seat.action') }}
-            </th>
+            <th class="w-[8%]">{{ __('messages.seat.number') }}</th>
+            <th class="w-[32%]">{{ __('messages.seat.name') }}</th>
+            <th class="w-[25%]">{{ __('messages.seat.price') }}</th>
+            <th class="w-[15%]">{{ __('messages.seat.child_discount') }}</th>
+            <th class="w-[20%] text-center">{{ __('messages.seat.action') }}</th>
         </x-slot:head>
 
         <x-slot:body>
             @foreach ($seats as $seat)
-                <tr class="transition hover:bg-gray-50">
-                    <td class="truncate px-6 py-4">
+                <tr class="row-hover">
+                    <td class="truncate">
                         {{ $seats->firstItem() + $loop->index }}
                     </td>
 
-                    <td class="truncate px-6 py-4 font-medium text-gray-800" title="{{ $seat->name }}">
+                    <td class="truncate font-medium text-ink" title="{{ $seat->name }}">
                         {{ $seat->name }}
                     </td>
 
-                    <td class="truncate px-6 py-4">
+                    <td class="truncate">
                         {{ number_format($seat->price, 0, ',', '.') }}
                     </td>
 
-                    <td class="truncate px-6 py-4">
+                    <td class="truncate">
                         {{ $seat->child_discount_percent }}%
                     </td>
 
-                    <td class="px-6 py-4">
+                    <td>
                         <div class="flex items-center justify-center gap-2">
-                            <a href="{{ route('seats.edit', $seat) }}"
-                                class="shrink-0 rounded-lg bg-yellow-50 px-3 py-2 text-sm font-medium text-yellow-700 hover:bg-yellow-100">
+                            <a href="{{ route('seats.edit', $seat) }}" class="btn btn-sm btn-warning shrink-0">
                                 {{ __('messages.seat.edit') }}
                             </a>
 
@@ -51,9 +40,10 @@
                                 @click="$dispatch('open-confirmation', {
                                     title: @js(__('messages.seat.delete_title')),
                                     message: @js(__('messages.seat.delete_confirmation')),
+                                    confirmColor: 'btn-danger-solid',
                                     formId: 'delete-seat-{{ $seat->id }}'
                                 })"
-                                class="shrink-0 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-100">
+                                class="btn btn-sm btn-danger shrink-0">
                                 {{ __('messages.seat.delete') }}
                             </button>
 

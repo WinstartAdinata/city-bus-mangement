@@ -1,17 +1,9 @@
 @extends('layouts.template')
 
 @section('content')
-    <div class="mb-6">
-        <h1 class="text-2xl font-bold text-gray-800">
-            {{ __('messages.trip.edit_title') }}
-        </h1>
+    <x-page-header class="mb-6" :title="__('messages.trip.edit_title')" :description="__('messages.trip.edit_description')" />
 
-        <p class="mt-1 text-sm text-gray-500">
-            {{ __('messages.trip.edit_description') }}
-        </p>
-    </div>
-
-    <div class="rounded-xl bg-white p-6 shadow-sm">
+    <div class="card p-6">
         <x-form.layout :action="route('trips.update', $trip)" method="PUT" :submit-label="__('messages.trip.save_button')" :cancel-url="route('trips.index')">
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
                 <x-form.input name="departure_at" :label="__('messages.trip.departure')" type="datetime-local" :value="$trip->departure_at->format('Y-m-d\TH:i')" required />
