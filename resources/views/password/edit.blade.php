@@ -3,26 +3,10 @@
 @section('content')
     <div class="mx-auto max-w-2xl space-y-6">
 
-        {{-- Header --}}
-        <div>
-            <h1 class="text-2xl font-semibold text-blue-950">
-                {{ __('messages.password.title') }}
-            </h1>
-
-            <p class="mt-1 text-sm text-gray-500">
-                {{ __('messages.password.description') }}
-            </p>
-        </div>
-
-        {{-- Success Message --}}
-        @if (session('success'))
-            <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-                {{ session('success') }}
-            </div>
-        @endif
+        <x-page-header :title="__('messages.password.title')" :description="__('messages.password.description')" />
 
         {{-- Password Form --}}
-        <div class="rounded-xl bg-white p-6 shadow-sm">
+        <div class="card p-6">
             <form action="{{ route('password.update') }}" method="POST" class="space-y-5" x-data="formValidation(@js(__('messages.validation')))"
                 @submit="if (!validateForm()) $event.preventDefault()" novalidate>
                 @csrf
@@ -50,9 +34,8 @@
                     ]" :required="true" />
 
                 {{-- Submit --}}
-                <div class="flex justify-end border-t border-gray-100 pt-5">
-                    <button type="submit"
-                        class="rounded-lg bg-blue-950 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-900">
+                <div class="flex justify-end border-t border-line pt-5">
+                    <button type="submit" class="btn btn-primary px-5">
                         {{ __('messages.password.save_button') }}
                     </button>
                 </div>

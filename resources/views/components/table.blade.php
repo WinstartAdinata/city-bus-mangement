@@ -48,7 +48,7 @@
                 </tr>
             </thead>
 
-            <tbody class="divide-y divide-line-soft">
+            <tbody class="table-body divide-y divide-line-soft">
                 @if ($isEmpty)
                     <tr>
                         <td colspan="{{ $colspan }}" class="px-6 py-10 text-center text-subtle">

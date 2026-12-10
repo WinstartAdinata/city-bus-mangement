@@ -8,17 +8,9 @@
     @endphp
 
     <div class="space-y-6">
-        <div>
-            <h1 class="text-2xl font-semibold text-gray-900">
-                {{ __('messages.fleet.edit_title') }}
-            </h1>
+        <x-page-header :title="__('messages.fleet.edit_title')" :description="__('messages.fleet.edit_description')" />
 
-            <p class="mt-1 text-sm text-gray-500">
-                {{ __('messages.fleet.edit_description') }}
-            </p>
-        </div>
-
-        <div class="rounded-xl bg-white p-6 shadow-sm">
+        <div class="card p-6">
             <x-form.layout :action="route('fleets.update', $fleet)" method="PUT" :cancel-url="route('fleets.index')" :submit-label="__('messages.fleet.update_button')"
                 @seat-layout-validation.window="
                     seatLayoutValid = $event.detail.valid;
@@ -91,11 +83,11 @@
                     {{-- Basic Information --}}
                     <section data-basic-information class="space-y-6">
                         <div>
-                            <h2 class="text-lg font-semibold text-gray-900">
+                            <h2 class="section-title">
                                 {{ __('messages.fleet.basic_information') }}
                             </h2>
 
-                            <p class="mt-1 text-sm text-gray-500">
+                            <p class="mt-1 text-sm text-muted">
                                 {{ __('messages.fleet.edit_basic_information_description') }}
                             </p>
                         </div>
@@ -124,7 +116,7 @@
                                     </x-form.label>
 
                                     <div
-                                        class="w-full rounded-lg border border-gray-200 bg-gray-100 px-3 py-2.5 text-sm text-gray-500">
+                                        class="w-full rounded-lg border border-line bg-surface-sunken px-3 py-2.5 text-sm text-muted">
                                         <span
                                             x-text="lowerCapacity ? lowerCapacity + ' ' + @js(__('messages.fleet.seats')) : ''"></span>
                                     </div>
@@ -136,7 +128,7 @@
                                     </x-form.label>
 
                                     <div
-                                        class="w-full rounded-lg border border-gray-200 bg-gray-100 px-3 py-2.5 text-sm text-gray-500">
+                                        class="w-full rounded-lg border border-line bg-surface-sunken px-3 py-2.5 text-sm text-muted">
                                         <span
                                             x-text="Number(upperCapacity) > 0
                 ? upperCapacity + ' ' + @js(__('messages.fleet.seats'))
@@ -150,7 +142,7 @@
 
                     {{-- Seat Layout --}}
                     <section x-show="hasSelectedBusType || @js($hasSeatErrors)" x-cloak
-                        class="space-y-6 border-t border-gray-100 pt-6">
+                        class="space-y-6 border-t border-line-soft pt-6">
                         <x-seat-layout :seat-classes="$seatClasses" :initial-seats="$initialSeats" />
 
                         <p x-show="showValidationErrors && seatLayoutError" x-cloak x-text="seatLayoutError"

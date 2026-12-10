@@ -4,45 +4,33 @@
     <x-table :title="__('messages.payment_method.title')" :description="__('messages.payment_method.description_page')" add-route="payment-methods.create" :add-label="__('messages.payment_method.add')" :empty-message="__('messages.payment_method.empty')"
         :is-empty="$paymentMethods->isEmpty()" :colspan="4">
         <x-slot:head>
-            <th class="w-[8%] px-6 py-4 font-semibold">
-                {{ __('messages.payment_method.number') }}
-            </th>
-
-            <th class="w-[35%] px-6 py-4 font-semibold">
-                {{ __('messages.payment_method.name') }}
-            </th>
-
-            <th class="w-[20%] px-6 py-4 font-semibold">
-                {{ __('messages.payment_method.status') }}
-            </th>
-
-            <th class="w-[37%] px-6 py-4 text-center font-semibold">
-                {{ __('messages.payment_method.action') }}
-            </th>
+            <th class="w-[8%]">{{ __('messages.payment_method.number') }}</th>
+            <th class="w-[35%]">{{ __('messages.payment_method.name') }}</th>
+            <th class="w-[20%]">{{ __('messages.payment_method.status') }}</th>
+            <th class="w-[37%] text-center">{{ __('messages.payment_method.action') }}</th>
         </x-slot:head>
 
         <x-slot:body>
             @foreach ($paymentMethods as $paymentMethod)
-                <tr class="transition hover:bg-gray-50">
-                    <td class="truncate px-6 py-4">
+                <tr class="row-hover">
+                    <td class="truncate">
                         {{ $paymentMethods->firstItem() + $loop->index }}
                     </td>
 
-                    <td class="truncate px-6 py-4 font-medium text-gray-800" title="{{ $paymentMethod->name }}">
+                    <td class="truncate font-medium text-ink" title="{{ $paymentMethod->name }}">
                         {{ $paymentMethod->name }}
                     </td>
 
-                    <td class="truncate px-6 py-4">
-                        <span
-                            class="inline-block max-w-full truncate rounded-full px-3 py-1 text-xs font-medium {{ $paymentMethod->status ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600' }}">
+                    <td class="truncate">
+                        <span class="badge {{ $paymentMethod->status ? 'badge-success' : 'badge-neutral' }}">
                             {{ $paymentMethod->status ? __('messages.payment_method.active') : __('messages.payment_method.inactive') }}
                         </span>
                     </td>
 
-                    <td class="px-6 py-4">
+                    <td>
                         <div class="flex items-center justify-center gap-2">
                             <a href="{{ route('payment-methods.edit', $paymentMethod) }}"
-                                class="shrink-0 rounded-lg bg-yellow-50 px-3 py-2 text-sm font-medium text-yellow-700 hover:bg-yellow-100">
+                                class="btn btn-sm btn-warning shrink-0">
                                 {{ __('messages.payment_method.edit') }}
                             </a>
 
@@ -50,9 +38,10 @@
                                 @click="$dispatch('open-confirmation', {
                                     title: @js(__('messages.payment_method.delete')),
                                     message: @js(__('messages.payment_method.delete_confirmation')),
+                                    confirmColor: 'btn-danger-solid',
                                     formId: 'delete-payment-method-{{ $paymentMethod->id }}'
                                 })"
-                                class="shrink-0 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-100">
+                                class="btn btn-sm btn-danger shrink-0">
                                 {{ __('messages.payment_method.delete') }}
                             </button>
 

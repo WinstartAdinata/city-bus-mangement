@@ -8,17 +8,9 @@
     @endphp
 
     <div class="space-y-6">
-        <div>
-            <h1 class="text-2xl font-semibold text-gray-900">
-                {{ __('messages.fleet.create_title') }}
-            </h1>
+        <x-page-header :title="__('messages.fleet.create_title')" :description="__('messages.fleet.create_description')" />
 
-            <p class="mt-1 text-sm text-gray-500">
-                {{ __('messages.fleet.create_description') }}
-            </p>
-        </div>
-
-        <div class="rounded-xl bg-white p-6 shadow-sm">
+        <div class="card p-6">
             <x-form.layout :action="route('fleets.store')" :cancel-url="route('fleets.index')" :submit-label="__('messages.fleet.create_button')"
                 @seat-layout-validation.window="
                     seatLayoutValid = $event.detail.valid;
@@ -86,11 +78,11 @@
                     {{-- Basic Information --}}
                     <section data-basic-information class="space-y-6">
                         <div>
-                            <h2 class="text-lg font-semibold text-gray-900">
+                            <h2 class="section-title">
                                 {{ __('messages.fleet.basic_information') }}
                             </h2>
 
-                            <p class="mt-1 text-sm text-gray-500">
+                            <p class="mt-1 text-sm text-muted">
                                 {{ __('messages.fleet.basic_information_description') }}
                             </p>
                         </div>
@@ -119,7 +111,7 @@
 
                     {{-- Seat Layout --}}
                     <section x-show="hasSelectedBusType || @js($hasSeatErrors)" x-cloak
-                        class="space-y-6 border-t border-gray-100 pt-6">
+                        class="space-y-6 border-t border-line-soft pt-6">
                         <x-seat-layout :seat-classes="$seatClasses" />
 
                         <p x-show="showValidationErrors && seatLayoutError" x-cloak x-text="seatLayoutError"
