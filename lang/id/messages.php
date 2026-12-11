@@ -47,6 +47,7 @@ return [
         'confirmed' => 'Konfirmasi tidak sesuai.',
         'same' => 'Field ini harus sesuai dengan :attribute.',
         'different' => 'Password baru harus berbeda dari password saat ini.',
+        'different_2' => ':attribute harus berbeda.',
         'current_password' => 'Password saat ini salah.',
         'phone_format' => 'Nomor telepon hanya boleh berisi angka.',
         'date' => 'Masukkan tanggal yang valid.',

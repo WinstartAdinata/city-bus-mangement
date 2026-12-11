@@ -25,6 +25,7 @@ abstract class BaseRequest extends FormRequest
             'confirmed' => __('messages.validation.confirmed'),
             'phone.regex' => __('messages.validation.phone_format'),
             'alpha_dash' => __('messages.validation.alpha_dash'),
+            'different' => __('messages.validation.different_2'),
         ];
     }
 }
