@@ -20,19 +20,7 @@
     <div class="flex shrink-0 items-center gap-6">
 
         {{-- Language Switcher --}}
-        <div class="flex shrink-0 items-center gap-2 text-sm">
-            <a href="{{ route('language.switch', ['locale' => 'en']) }}"
-                class="{{ app()->getLocale() === 'en' ? 'font-semibold text-primary' : 'text-muted hover:text-primary' }}">
-                EN
-            </a>
-
-            <span class="text-line-strong">|</span>
-
-            <a href="{{ route('language.switch', ['locale' => 'id']) }}"
-                class="{{ app()->getLocale() === 'id' ? 'font-semibold text-primary' : 'text-muted hover:text-primary' }}">
-                ID
-            </a>
-        </div>
+        <x-language-switcher class="shrink-0" />
 
         {{-- User Information --}}
         <div class="flex min-w-0 items-center gap-3 text-sm">

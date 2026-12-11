@@ -1,6 +1,19 @@
 import Chart from "chart.js/auto";
 
 Chart.defaults.font.family = "'Inter', ui-sans-serif, system-ui, sans-serif";
+Chart.defaults.color = "#6b7280";
+Chart.defaults.borderColor = "#e5e7eb";
+
+const colors = {
+    primary: "#1e3a8a",
+    primarySoft: "rgba(30, 58, 138, 0.12)",
+    status: {
+        paid: "#16a34a",
+        pending: "#eab308",
+        cancelled: "#ef4444",
+    },
+};
+
 const dashboardData = window.dashboardData;
 
 if (dashboardData) {
@@ -15,6 +28,9 @@ if (dashboardData) {
                 {
                     label: "Total Booking",
                     data: bookingTrend.map((item) => Number(item.total)),
+                    borderColor: colors.primary,
+                    backgroundColor: colors.primarySoft,
+                    pointBackgroundColor: colors.primary,
                     borderWidth: 2,
                     tension: 0.3,
                     fill: true,
@@ -53,6 +69,11 @@ if (dashboardData) {
             datasets: [
                 {
                     data: bookingStatuses.map((item) => Number(item.total)),
+                    backgroundColor: bookingStatuses.map(
+                        (item) => colors.status[item.status] ?? "#9ca3af",
+                    ),
+                    borderColor: "#ffffff",
+                    borderWidth: 2,
                 },
             ],
         },
@@ -75,6 +96,8 @@ if (dashboardData) {
                 {
                     label: "Revenue",
                     data: revenueByRoute.map((item) => Number(item.revenue)),
+                    backgroundColor: colors.primary,
+                    borderRadius: 6,
                 },
             ],
         },

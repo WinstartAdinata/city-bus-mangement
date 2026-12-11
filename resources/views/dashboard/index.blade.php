@@ -1,57 +1,48 @@
 @extends('layouts.template')
 
 @section('content')
-
     {{-- Dashboard Title --}}
-    <div>
-        <h1 class="text-2xl font-bold text-slate-800">
-            {{ __('messages.dashboard.title') }}
-        </h1>
-
-        <p class="mt-1 text-sm text-slate-500">
-            {{ __('messages.dashboard.subtitle') }}
-        </p>
-    </div>
+    <x-page-header :title="__('messages.dashboard.title')" :description="__('messages.dashboard.subtitle')" />
 
     {{-- Statistics --}}
     <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
 
-        <div class="rounded-xl bg-white p-6 shadow-sm">
-            <p class="text-sm text-slate-500">
+        <div class="card p-6">
+            <p class="text-sm text-muted">
                 {{ __('messages.dashboard.total_bus') }}
             </p>
 
-            <p class="mt-2 text-3xl font-bold text-slate-800">
+            <p class="kpi-value mt-2">
                 {{ number_format($dashboard['totalBuses']) }}
             </p>
         </div>
 
-        <div class="rounded-xl bg-white p-6 shadow-sm">
-            <p class="text-sm text-slate-500">
+        <div class="card p-6">
+            <p class="text-sm text-muted">
                 {{ __('messages.dashboard.total_booking') }}
             </p>
 
-            <p class="mt-2 text-3xl font-bold text-slate-800">
+            <p class="kpi-value mt-2">
                 {{ number_format($dashboard['totalBookings']) }}
             </p>
         </div>
 
-        <div class="rounded-xl bg-white p-6 shadow-sm">
-            <p class="text-sm text-slate-500">
+        <div class="card p-6">
+            <p class="text-sm text-muted">
                 {{ __('messages.dashboard.total_passengers') }}
             </p>
 
-            <p class="mt-2 text-3xl font-bold text-slate-800">
+            <p class="kpi-value mt-2">
                 {{ number_format($dashboard['totalPassengers']) }}
             </p>
         </div>
 
-        <div class="rounded-xl bg-white p-6 shadow-sm">
-            <p class="text-sm text-slate-500">
+        <div class="card p-6">
+            <p class="text-sm text-muted">
                 {{ __('messages.dashboard.total_revenue') }}
             </p>
 
-            <p class="mt-2 text-3xl font-bold text-slate-800">
+            <p class="kpi-value mt-2">
                 Rp {{ number_format($dashboard['totalRevenue'], 0, ',', '.') }}
             </p>
         </div>
@@ -62,8 +53,8 @@
     <div class="mt-6 grid grid-cols-1 gap-5 xl:grid-cols-2">
 
         {{-- Booking Trend --}}
-        <div class="rounded-xl bg-white p-6 shadow-sm">
-            <h2 class="text-lg font-semibold text-slate-800">
+        <div class="card p-6">
+            <h2 class="section-title">
                 {{ __('messages.dashboard.booking_trend') }}
             </h2>
 
@@ -73,8 +64,8 @@
         </div>
 
         {{-- Booking Status --}}
-        <div class="rounded-xl bg-white p-6 shadow-sm">
-            <h2 class="text-lg font-semibold text-slate-800">
+        <div class="card p-6">
+            <h2 class="section-title">
                 {{ __('messages.dashboard.booking_status') }}
             </h2>
 
@@ -84,8 +75,8 @@
         </div>
 
         {{-- Revenue by Route --}}
-        <div class="rounded-xl bg-white p-6 shadow-sm xl:col-span-2">
-            <h2 class="text-lg font-semibold text-slate-800">
+        <div class="card p-6 xl:col-span-2">
+            <h2 class="section-title">
                 {{ __('messages.dashboard.revenue_by_route') }}
             </h2>
 
@@ -105,7 +96,6 @@
                 'revenueByRoute' => $dashboard['revenueByRoute'],
             ]) }};
     </script>
-
 @endsection
 
 @push('scripts')

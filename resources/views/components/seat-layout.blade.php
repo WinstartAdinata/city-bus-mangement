@@ -17,11 +17,11 @@
     @validate-seat-layout.window="validateSeatLayout()" class="space-y-6">
     {{-- Header --}}
     <div>
-        <h2 class="text-lg font-semibold text-gray-900">
+        <h2 class="section-title">
             {{ __('messages.seat_layout.title') }}
         </h2>
 
-        <p class="mt-1 text-sm text-gray-500">
+        <p class="mt-1 text-sm text-muted">
             {{ __('messages.seat_layout.description') }}
         </p>
     </div>
@@ -31,59 +31,59 @@
         <button type="button" @click="changeDeck('lower')"
             :class="activeDeck === 'lower'
                 ?
-                'border-blue-950 bg-blue-950 text-white' :
-                'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'"
-            class="rounded-lg border px-4 py-2 text-sm font-medium transition">
+                'border-primary bg-primary text-white' :
+                'border-line bg-surface text-body hover:bg-surface-muted'"
+            class="btn border py-2">
             {{ __('messages.seat_layout.lower_deck') }}
         </button>
 
         <button type="button" x-show="isDoubleDecker()" @click="changeDeck('upper')"
             :class="activeDeck === 'upper'
                 ?
-                'border-blue-950 bg-blue-950 text-white' :
-                'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'"
-            class="rounded-lg border px-4 py-2 text-sm font-medium transition">
+                'border-primary bg-primary text-white' :
+                'border-line bg-surface text-body hover:bg-surface-muted'"
+            class="btn border py-2">
             {{ __('messages.seat_layout.upper_deck') }}
         </button>
     </div>
 
     {{-- Capacity --}}
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div class="rounded-lg border border-gray-200 bg-gray-50 p-4">
-            <p class="text-sm text-gray-500">
+        <div class="rounded-lg border border-line bg-surface-muted p-4">
+            <p class="text-sm text-muted">
                 {{ __('messages.seat_layout.lower_deck') }}
             </p>
 
-            <p class="mt-1 text-xl font-semibold text-gray-900">
+            <p class="mt-1 text-lg font-semibold text-ink">
                 <span x-text="getSeatCount('lower')"></span>
                 /
                 <span x-text="lowerCapacity"></span>
-                <span class="text-sm font-normal text-gray-500">
+                <span class="text-sm font-normal text-muted">
                     {{ __('messages.seat_layout.seats') }}
                 </span>
             </p>
 
-            <p class="mt-1 text-xs text-gray-500">
+            <p class="mt-1 text-xs text-muted">
                 <span x-text="getRemainingCapacity('lower')"></span>
                 {{ __('messages.seat_layout.remaining') }}
             </p>
         </div>
 
-        <div x-show="isDoubleDecker()" x-cloak class="rounded-lg border border-gray-200 bg-gray-50 p-4">
-            <p class="text-sm text-gray-500">
+        <div x-show="isDoubleDecker()" x-cloak class="rounded-lg border border-line bg-surface-muted p-4">
+            <p class="text-sm text-muted">
                 {{ __('messages.seat_layout.upper_deck') }}
             </p>
 
-            <p class="mt-1 text-xl font-semibold text-gray-900">
+            <p class="mt-1 text-lg font-semibold text-ink">
                 <span x-text="getSeatCount('upper')"></span>
                 /
                 <span x-text="upperCapacity"></span>
-                <span class="text-sm font-normal text-gray-500">
+                <span class="text-sm font-normal text-muted">
                     {{ __('messages.seat_layout.seats') }}
                 </span>
             </p>
 
-            <p class="mt-1 text-xs text-gray-500">
+            <p class="mt-1 text-xs text-muted">
                 <span x-text="getRemainingCapacity('upper')"></span>
                 {{ __('messages.seat_layout.remaining') }}
             </p>
@@ -92,22 +92,20 @@
 
     {{-- Grid Dimensions --}}
     <div class="grid grid-cols-2 gap-4 sm:max-w-md">
-        <div>
-            <label class="mb-1.5 block text-sm font-medium text-gray-700">
+        <div class="space-y-1.5">
+            <label class="label">
                 {{ __('messages.seat_layout.rows') }}
             </label>
 
-            <input type="number" min="1" x-model.number="rows" @input="updateDimensions()"
-                class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-100">
+            <input type="number" min="1" x-model.number="rows" @input="updateDimensions()" class="input">
         </div>
 
-        <div>
-            <label class="mb-1.5 block text-sm font-medium text-gray-700">
+        <div class="space-y-1.5">
+            <label class="label">
                 {{ __('messages.seat_layout.columns') }}
             </label>
 
-            <input type="number" min="1" x-model.number="columns" @input="updateDimensions()"
-                class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-100">
+            <input type="number" min="1" x-model.number="columns" @input="updateDimensions()" class="input">
         </div>
     </div>
 
@@ -115,10 +113,9 @@
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
 
         {{-- Left: Seat Selector --}}
-        <div class="min-w-0 rounded-xl border border-gray-200 bg-gray-50 p-5">
+        <div class="min-w-0 rounded-xl border border-line bg-surface-muted p-5">
             <div class="mb-6 text-center">
-                <span
-                    class="rounded-full bg-gray-200 px-8 py-2 text-xs font-semibold uppercase tracking-wider text-gray-600">
+                <span class="rounded-full bg-line px-8 py-2 text-xs font-semibold uppercase tracking-wider text-body">
                     {{ __('messages.seat_layout.front') }}
                 </span>
             </div>
@@ -129,12 +126,14 @@
                         <template x-for="cell in getCells()" :key="`${activeDeck}-${cell.row}-${cell.column}`">
                             <button type="button" @click="selectSeat(cell.row, cell.column)"
                                 :class="{
-                                    'border-blue-950 bg-blue-950 text-white': selectedSeat?.row_number === cell.row &&
+                                    'border-primary bg-primary text-white': selectedSeat?.row_number === cell.row &&
                                         selectedSeat?.column_number === cell.column,
-                                    'border-blue-200 bg-blue-50 text-blue-900': getSeat(cell.row, cell.column) && !(
+                                    'border-primary-soft-hover bg-primary-soft text-primary': getSeat(cell.row, cell
+                                        .column) && !(
                                         selectedSeat?.row_number === cell.row && selectedSeat?.column_number ===
                                         cell.column),
-                                    'border-gray-300 bg-white text-gray-400 hover:border-blue-400': !getSeat(cell.row,
+                                    'border-line-strong bg-surface text-subtle hover:border-primary-ink': !getSeat(cell
+                                        .row,
                                         cell.column) && !(selectedSeat?.row_number === cell.row && selectedSeat
                                         ?.column_number === cell.column)
                                 }"
@@ -152,47 +151,46 @@
         <div class="min-w-0 space-y-5">
 
             {{-- Legend --}}
-            <div class="rounded-xl border border-gray-200 bg-white p-4">
-                <h3 class="mb-3 text-sm font-semibold text-gray-900">
+            <div class="rounded-xl border border-line bg-surface p-4">
+                <h3 class="subsection-title mb-3">
                     Seat Legend
                 </h3>
 
-                <div class="flex flex-wrap gap-x-5 gap-y-3 text-xs text-gray-600">
+                <div class="flex flex-wrap gap-x-5 gap-y-3 text-xs text-body">
                     <div class="flex items-center gap-2">
-                        <span class="h-4 w-4 rounded border border-gray-300 bg-white"></span>
+                        <span class="h-4 w-4 rounded border border-line-strong bg-surface"></span>
                         {{ __('messages.seat_layout.available') }}
                     </div>
 
                     <div class="flex items-center gap-2">
-                        <span class="h-4 w-4 rounded border border-blue-200 bg-blue-50"></span>
+                        <span class="h-4 w-4 rounded border border-primary-soft-hover bg-primary-soft"></span>
                         {{ __('messages.seat_layout.occupied') }}
                     </div>
 
                     <div class="flex items-center gap-2">
-                        <span class="h-4 w-4 rounded border border-blue-950 bg-blue-950"></span>
+                        <span class="h-4 w-4 rounded border border-primary bg-primary"></span>
                         {{ __('messages.seat_layout.selected') }}
                     </div>
                 </div>
             </div>
 
             {{-- Selected Seat --}}
-            <div x-show="selectedSeat" x-cloak class="rounded-xl border border-gray-200 bg-white p-5">
+            <div x-show="selectedSeat" x-cloak class="rounded-xl border border-line bg-surface p-5">
                 <div class="mb-4">
-                    <h3 class="text-sm font-semibold text-gray-900">
+                    <h3 class="subsection-title">
                         {{ __('messages.seat_layout.selected_seat') }}
                     </h3>
 
-                    <p class="mt-1 text-sm text-gray-500" x-text="selectedSeat?.seat_code"></p>
+                    <p class="mt-1 text-sm text-muted" x-text="selectedSeat?.seat_code"></p>
                 </div>
 
                 <div class="space-y-4">
-                    <div>
-                        <label class="mb-1.5 block text-sm font-medium text-gray-700">
+                    <div class="space-y-1.5">
+                        <label class="label">
                             {{ __('messages.seat_layout.seat_type') }}
                         </label>
 
-                        <select x-model="selectedSeatClassId" @change="updateSeatClass()"
-                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-100">
+                        <select x-model="selectedSeatClassId" @change="updateSeatClass()" class="input">
                             <option value="">Select seat type</option>
 
                             <template x-for="seatClass in seatClasses" :key="seatClass.id">
@@ -203,13 +201,11 @@
 
                     <div class="flex flex-wrap justify-end gap-2">
                         <button type="button" x-show="!getSelectedSeat()" @click="addSeat()"
-                            :disabled="!selectedSeatClassId || getRemainingCapacity() <= 0"
-                            class="rounded-lg bg-blue-950 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-50">
+                            :disabled="!selectedSeatClassId || getRemainingCapacity() <= 0" class="btn btn-primary">
                             {{ __('messages.seat_layout.add_seat') }}
                         </button>
 
-                        <button type="button" x-show="getSelectedSeat()" @click="removeSeat()"
-                            class="rounded-lg border border-red-200 px-4 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50">
+                        <button type="button" x-show="getSelectedSeat()" @click="removeSeat()" class="btn btn-danger">
                             {{ __('messages.seat_layout.remove_seat') }}
                         </button>
                     </div>
@@ -218,19 +214,19 @@
 
             {{-- Empty Selection --}}
             <div x-show="!selectedSeat"
-                class="flex min-h-36 items-center justify-center rounded-xl border border-dashed border-gray-300 bg-white p-5 text-center">
-                <p class="text-sm text-gray-400">
+                class="flex min-h-36 items-center justify-center rounded-xl border border-dashed border-line-strong bg-surface p-5 text-center">
+                <p class="text-sm text-subtle">
                     Select a seat from the layout to configure it.
                 </p>
             </div>
 
             {{-- Total Seats --}}
-            <div class="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-4">
-                <p class="text-sm text-gray-500">
+            <div class="flex items-center justify-between rounded-xl border border-line bg-surface p-4">
+                <p class="text-sm text-muted">
                     Total Seats
                 </p>
 
-                <p class="text-lg font-semibold text-gray-900" x-text="seats.length"></p>
+                <p class="text-lg font-semibold text-ink" x-text="seats.length"></p>
             </div>
         </div>
     </div>
