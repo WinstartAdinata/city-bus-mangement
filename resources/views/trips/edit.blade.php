@@ -10,9 +10,9 @@
 
                 <x-form.input name="arrival_at" :label="__('messages.trip.arrival')" type="datetime-local" :value="$trip->arrival_at->format('Y-m-d\TH:i')" required />
 
-                <x-form.select name="route_id" :label="__('messages.trip.route')" :options="$routes" :value="$trip->route_id" required />
+                <x-form.select name="route_id" :label="__('messages.trip.route')" :options="$routes" :value="$trip->route_id" :required="true" />
 
-                <x-form.select name="bus_id" :label="__('messages.trip.bus')" :options="$buses" :value="$trip->bus_id" required />
+                <x-form.select name="bus_id" :label="__('messages.trip.bus')" :options="$buses" :value="$trip->bus_id" :required="true" />
             </div>
         </x-form.layout>
     </div>

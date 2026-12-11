@@ -6,7 +6,6 @@ use App\Models\Bus;
 use App\Models\Route as BusRoute;
 use App\Models\Trip;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Carbon\Carbon;
 
 class CreateTripService
@@ -24,7 +23,7 @@ class CreateTripService
             $arrivalAt = Carbon::parse($data['arrival_at']);
 
             $trip = Trip::create([
-                'trip_code' => 'TMP-' . Str::uuid(),
+                'trip_code' => null,
                 'departure_at' => $departureAt,
                 'arrival_at' => $arrivalAt,
                 'duration' => (int) $departureAt->diffInMinutes($arrivalAt),
@@ -38,7 +37,12 @@ class CreateTripService
             ]);
 
             $trip->update([
-                'trip_code' => 'TR' . str_pad($trip->id, 4, '0', STR_PAD_LEFT),
+                'trip_code' => 'TR' . str_pad(
+                    $trip->id,
+                    4,
+                    '0',
+                    STR_PAD_LEFT
+                ),
             ]);
 
             return $trip;
