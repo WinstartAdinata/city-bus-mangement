@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\BookingController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\FleetController;
 use App\Http\Controllers\PasswordController;
@@ -67,9 +68,10 @@ Route::middleware('auth')->group(function () {
         Route::resource('payment-methods', PaymentMethodController::class)->except('show')
             ->parameters(['payment-methods' => 'paymentMethod']);
 
-        // Booking
-        Route::view('/bookings', 'bookings.index')
-            ->name('bookings.index');
+        // Booking Management
+        Route::resource('bookings', BookingController::class)->except(['show']);
+        Route::get('/bookings/{booking}/invoice', [BookingController::class, 'invoice'])->name('bookings.invoice');
+        Route::get('/bookings/{booking}/tickets', [BookingController::class, 'tickets'])->name('bookings.tickets');
 
         // Transaction Report
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
