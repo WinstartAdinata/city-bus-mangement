@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Route;
+namespace App\Http\Requests\Seat;
 
 use Illuminate\Validation\Rule;
 use App\Http\Requests\BaseRequest;
