@@ -14,7 +14,7 @@
     @stack('styles')
 </head>
 
-<body class="min-h-screen bg-gray-100 text-gray-800">
+<body class="min-h-screen">
 
     <div x-data="{ sidebarOpen: true }" class="min-h-screen">
 
@@ -26,7 +26,7 @@
 
         {{-- Main Content --}}
         <main :class="sidebarOpen ? 'ml-60' : 'ml-0'"
-            class="min-h-[calc(100vh-64px)] min-w-0 bg-slate-50 p-7 transition-all duration-300 ease-in-out">
+            class="min-h-[calc(100vh-64px)] min-w-0 p-7 transition-all duration-300 ease-in-out">
             @yield('content')
         </main>
 
