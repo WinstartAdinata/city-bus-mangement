@@ -67,7 +67,11 @@ class AccountController extends Controller
                 ->with('error', __('messages.account.delete_self'));
         }
 
-        $service->execute($account);
+        if (!$service->execute($account)) {
+            return redirect()
+                ->route('accounts.index')
+                ->with('error', __('messages.account.delete_has_bookings'));
+        }
 
         return redirect()
             ->route('accounts.index')

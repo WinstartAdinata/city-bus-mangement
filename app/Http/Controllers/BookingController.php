@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Booking\StoreBookingRequest;
+use App\Http\Requests\Booking\UpdateBookingRequest;
 use App\Models\Booking;
 use App\Services\Booking\CreateBookingService;
 use App\Services\Booking\DeleteBookingService;
@@ -41,7 +42,7 @@ class BookingController extends Controller
         return view('bookings.edit', array_merge($options, ['booking' => $booking]));
     }
 
-    public function update(StoreBookingRequest $request, Booking $booking, UpdateBookingService $service): RedirectResponse
+    public function update(UpdateBookingRequest $request, Booking $booking, UpdateBookingService $service): RedirectResponse
     {
         $service->execute($booking, $request->validated());
 

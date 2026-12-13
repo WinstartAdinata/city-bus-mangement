@@ -54,7 +54,10 @@ class PaymentMethodController extends Controller
         PaymentMethod $paymentMethod,
         DeletePaymentMethodService $service
     ) {
-        $service->execute($paymentMethod);
+        if (!$service->execute($paymentMethod)) {
+            return redirect()->route('payment-methods.index')
+                ->with('error', __('messages.payment_method.delete_failed'));
+        }
 
         return redirect()->route('payment-methods.index')
             ->with('success', __('messages.payment_method.deleted'));

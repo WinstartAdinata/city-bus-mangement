@@ -65,7 +65,11 @@ class TripController extends Controller
         Trip $trip,
         DeleteTripService $service
     ): RedirectResponse {
-        $service->execute($trip);
+        if (!$service->execute($trip)) {
+            return redirect()
+                ->route('trips.index')
+                ->with('error', __('messages.trip.delete_failed'));
+        }
 
         return redirect()
             ->route('trips.index')
