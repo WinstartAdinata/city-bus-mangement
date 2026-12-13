@@ -14,12 +14,13 @@ class UpdateSeatRequest extends BaseRequest
                 'required',
                 'string',
                 'max:25',
-                Rule::unique('seats', 'name')->ignore($this->route('seat')),
+                Rule::unique('seat_classes', 'name')->ignore($this->route('seat')),
             ],
             'price' => [
                 'required',
                 'integer',
                 'min:0',
+                'max:2147483647',
             ],
             'child_discount_percent' => [
                 'required',
@@ -27,6 +28,15 @@ class UpdateSeatRequest extends BaseRequest
                 'min:0',
                 'max:100',
             ],
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => __('messages.seat.name'),
+            'price' => __('messages.seat.price'),
+            'child_discount_percent' => __('messages.seat.child_discount'),
         ];
     }
 }

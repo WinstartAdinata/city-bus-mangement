@@ -4,52 +4,44 @@ namespace App\Http\Requests\Fleet;
 
 use App\Enums\BusBrand;
 use App\Enums\BusColor;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Enums\SeatDeck;
+use App\Http\Requests\BaseRequest;
 use Illuminate\Validation\Rule;
 
-class StoreFleetRequest extends FormRequest
+class StoreFleetRequest extends BaseRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     public function rules(): array
     {
         return [
             'name' => ['required', 'string', 'max:25'],
-            'brand' => ['required', Rule::enum(BusBrand::class)],
-            'color' => ['required', Rule::enum(BusColor::class)],
+            'brand' => ['required', Rule::in(BusBrand::values())],
+            'color' => ['required', Rule::in(BusColor::values())],
             'plate_number' => [
                 'required',
                 'string',
-                'max:255',
+                'max:25',
                 Rule::unique('buses', 'plate_number'),
             ],
-            'bus_type_id' => [
-                'required',
-                'integer',
-                Rule::exists('bus_types', 'id'),
-            ],
+            'bus_type_id' => ['required', 'integer', Rule::exists('bus_types', 'id')],
 
             'seats' => ['required', 'array', 'min:1'],
-            'seats.*.seat_code' => [
-                'required',
-                'string',
-                'max:25',
-                'distinct',
-            ],
+            'seats.*.seat_code' => ['required', 'string', 'max:25', 'distinct'],
             'seats.*.row_number' => ['required', 'integer', 'min:1'],
             'seats.*.column_number' => ['required', 'integer', 'min:1'],
-            'seats.*.deck' => [
-                'required',
-                Rule::in(['lower', 'upper']),
-            ],
-            'seats.*.seat_class_id' => [
-                'required',
-                'integer',
-                Rule::exists('seat_classes', 'id'),
-            ],
+            'seats.*.deck' => ['required', Rule::in(SeatDeck::values())],
+            'seats.*.seat_class_id' => ['required', 'integer', Rule::exists('seat_classes', 'id')],
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => __('messages.fleet.name'),
+            'brand' => __('messages.fleet.brand'),
+            'color' => __('messages.fleet.color'),
+            'plate_number' => __('messages.fleet.plate_number'),
+            'bus_type_id' => __('messages.fleet.type'),
+            'seats' => __('messages.fleet.seat_layout'),
         ];
     }
 }

@@ -27,6 +27,7 @@ class StoreRouteRequest extends BaseRequest
                 'required',
                 'integer',
                 'min:1',
+                'max:2147483647',
             ],
         ];
     }
