@@ -7,14 +7,11 @@
 
         {{-- Password Form --}}
         <div class="card p-6">
-            <form action="{{ route('password.update') }}" method="POST" class="space-y-5" x-data="formValidation(@js(__('messages.validation')))"
-                @submit="if (!validateForm()) $event.preventDefault()" novalidate>
-                @csrf
-                @method('PUT')
-
+            <x-form.layout :action="route('password.update')" method="PUT" :show-cancel="false"
+                :submit-label="__('messages.password.save_button')">
                 {{-- Old Password --}}
                 <x-form.input name="old_password" :label="__('messages.password.old_password')" type="password" :placeholder="__('messages.password.old_password')" :rules="['required' => true]"
-                    :required="true" x-ref="old_password" />
+                    :required="true" />
 
                 {{-- New Password --}}
                 <x-form.input name="new_password" :label="__('messages.password.new_password')" type="password" :placeholder="__('messages.password.new_password')" :rules="[
@@ -23,7 +20,7 @@
                     'max' => 255,
                     'different' => 'old_password',
                 ]"
-                    :required="true" x-ref="new_password" />
+                    :required="true" />
 
                 {{-- Confirm New Password --}}
                 <x-form.input name="new_password_confirmation" :label="__('messages.password.confirm_new_password')" type="password" :placeholder="__('messages.password.confirm_new_password')"
@@ -32,14 +29,7 @@
                         'max' => 255,
                         'confirmed' => 'new_password',
                     ]" :required="true" />
-
-                {{-- Submit --}}
-                <div class="flex justify-end border-t border-line pt-5">
-                    <button type="submit" class="btn btn-primary px-5">
-                        {{ __('messages.password.save_button') }}
-                    </button>
-                </div>
-            </form>
+            </x-form.layout>
         </div>
     </div>
 @endsection

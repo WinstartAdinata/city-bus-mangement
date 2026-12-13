@@ -11,28 +11,13 @@
         <x-page-header :title="__('messages.fleet.edit_title')" :description="__('messages.fleet.edit_description')" />
 
         <div class="card p-6">
-            <x-form.layout :action="route('fleets.update', $fleet)" method="PUT" :cancel-url="route('fleets.index')" :submit-label="__('messages.fleet.update_button')"
-                @seat-layout-validation.window="
-                    seatLayoutValid = $event.detail.valid;
-                    seatLayoutError = $event.detail.message;
-                "
-                @submit="
-                    showValidationErrors = true;
-
-                    const basicInformationValid = validateForm(
-                        $el.querySelector('[data-basic-information]')
-                    );
-
-                    $dispatch('validate-seat-layout');
-
-                    if (!basicInformationValid || !seatLayoutValid) {
-                        $event.preventDefault();
-                    }
-                ">
+            <x-form.layout :action="route('fleets.update', $fleet)" method="PUT" :cancel-url="route('fleets.index')" :submit-label="__('messages.fleet.update_button')">
                 <div x-data="{
                     showValidationErrors: false,
                     seatLayoutValid: false,
                     seatLayoutError: '',
+                    seatsLabel: @js(__('messages.fleet.seats')),
+                    notAvailableLabel: @js(__('messages.fleet.not_available')),
 
                     selectedBusTypeId: @js(old('bus_type_id', $fleet->bus_type_id)),
                     busTypesData: @js($busTypes),
@@ -79,9 +64,19 @@
                         this.updateCapacity();
                         this.dispatchBusTypeChanged();
                     },
-                }" @change="handleBusTypeChange($event)" class="space-y-8">
+                }" @change="handleBusTypeChange($event)"
+                    @seat-layout-validation.window="
+                        seatLayoutValid = $event.detail.valid;
+                        seatLayoutError = $event.detail.message;
+                    "
+                    @form-validate.window="
+                        showValidationErrors = true;
+                        $dispatch('validate-seat-layout');
+                        if (!seatLayoutValid) $event.detail.valid = false;
+                    "
+                    class="space-y-8">
                     {{-- Basic Information --}}
-                    <section data-basic-information class="space-y-6">
+                    <section class="space-y-6">
                         <div>
                             <h2 class="section-title">
                                 {{ __('messages.fleet.basic_information') }}
@@ -94,48 +89,25 @@
 
                         <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
                             <x-form.input name="name" :label="__('messages.fleet.name')" :value="$fleet->name" :placeholder="__('messages.fleet.name_placeholder')"
-                                :rules="['required' => true, 'max' => 25]" required />
+                                :rules="['required' => true, 'max' => 25]" />
 
                             <x-form.select name="brand" :label="__('messages.fleet.brand')" :options="$brands" :value="$fleet->brand"
-                                option-value="name" :rules="['required' => true]" required />
+                                option-value="name" :required="true" />
 
                             <x-form.input name="plate_number" :label="__('messages.fleet.plate_number')" :value="$fleet->plate_number" :placeholder="__('messages.fleet.plate_number_placeholder')"
-                                :rules="['required' => true, 'max' => 25]" required />
+                                :rules="['required' => true, 'max' => 25]" />
 
                             <x-form.select name="color" :label="__('messages.fleet.color')" :options="$colors" :value="$fleet->color"
-                                option-value="name" :rules="['required' => true]" required />
+                                option-value="name" :required="true" />
 
                             <x-form.select name="bus_type_id" :label="__('messages.fleet.type')" :options="$busTypes" :value="$fleet->bus_type_id"
-                                :rules="['required' => true]" lower-capacity-field="max_seat_lower"
-                                upper-capacity-field="max_seat_upper" required />
+                                :required="true" lower-capacity-field="max_seat_lower"
+                                upper-capacity-field="max_seat_upper" />
 
                             <div x-show="hasSelectedBusType" x-cloak class="grid grid-cols-2 gap-4">
-                                <div class="space-y-1.5">
-                                    <x-form.label for="lower_capacity">
-                                        {{ __('messages.fleet.lower_capacity') }}
-                                    </x-form.label>
+                                <x-form.input name="lower_capacity" :label="__('messages.fleet.lower_capacity')" disabled ::value="lowerCapacity ? lowerCapacity + ' ' + seatsLabel : ''" />
 
-                                    <div
-                                        class="w-full rounded-lg border border-line bg-surface-sunken px-3 py-2.5 text-sm text-muted">
-                                        <span
-                                            x-text="lowerCapacity ? lowerCapacity + ' ' + @js(__('messages.fleet.seats')) : ''"></span>
-                                    </div>
-                                </div>
-
-                                <div class="space-y-1.5">
-                                    <x-form.label for="upper_capacity">
-                                        {{ __('messages.fleet.upper_capacity') }}
-                                    </x-form.label>
-
-                                    <div
-                                        class="w-full rounded-lg border border-line bg-surface-sunken px-3 py-2.5 text-sm text-muted">
-                                        <span
-                                            x-text="Number(upperCapacity) > 0
-                ? upperCapacity + ' ' + @js(__('messages.fleet.seats'))
-                : @js(__('messages.fleet.not_available'))">
-                                        </span>
-                                    </div>
-                                </div>
+                                <x-form.input name="upper_capacity" :label="__('messages.fleet.upper_capacity')" disabled ::value="Number(upperCapacity) > 0 ? upperCapacity + ' ' + seatsLabel : notAvailableLabel" />
                             </div>
                         </div>
                     </section>

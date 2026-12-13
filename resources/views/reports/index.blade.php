@@ -10,47 +10,43 @@
         </x-slot:actions>
 
         <x-slot:filters>
-            <form method="GET" action="{{ route('reports.index') }}" x-data="{ errors: {} }"
-                class="grid grid-cols-1 gap-4 md:grid-cols-3 xl:grid-cols-5">
+            <x-form.layout :action="route('reports.index')" method="GET"
+                form-class="grid grid-cols-1 gap-4 md:grid-cols-3 xl:grid-cols-5">
 
-                <div class="space-y-1.5">
-                    <x-form.label for="bus_id">{{ __('messages.report.bus') }}</x-form.label>
-                    <select id="bus_id" name="bus_id" class="input">
-                        <option value="">{{ __('messages.report.all_buses') }}</option>
-                        @foreach ($buses as $bus)
-                            <option value="{{ $bus->id }}" @selected(request('bus_id') == $bus->id)>
-                                {{ $bus->name }} ({{ $bus->bus_code }})
-                            </option>
-                        @endforeach
-                    </select>
-                    <x-form.error name="bus_id" />
-                </div>
+                <x-form.select name="bus_id" :label="__('messages.report.bus')" :value="request('bus_id')"
+                    :placeholder="__('messages.report.all_buses')" :options="$buses->map(
+                        fn($bus) => (object) ['id' => $bus->id, 'name' => $bus->name . ' (' . $bus->bus_code . ')'],
+                    )" />
 
                 <x-form.input name="departure_from" type="date" :label="__('messages.report.departure_from')" :value="request('departure_from')" />
-                <x-form.input name="departure_to" type="date" :label="__('messages.report.departure_to')" :value="request('departure_to')" />
+                <x-form.input name="departure_to" type="date" :label="__('messages.report.departure_to')" :value="request('departure_to')"
+                    :rules="['after_or_equal' => 'departure_from']" />
                 <x-form.input name="arrival_from" type="date" :label="__('messages.report.arrival_from')" :value="request('arrival_from')" />
-                <x-form.input name="arrival_to" type="date" :label="__('messages.report.arrival_to')" :value="request('arrival_to')" />
+                <x-form.input name="arrival_to" type="date" :label="__('messages.report.arrival_to')" :value="request('arrival_to')"
+                    :rules="['after_or_equal' => 'arrival_from']" />
 
-                <div class="flex flex-wrap items-center gap-2 md:col-span-3 xl:col-span-5">
-                    <button type="submit" class="btn btn-primary px-5">
-                        {{ __('messages.report.filter_button') }}
-                    </button>
-                    <a href="{{ route('reports.index') }}" class="btn btn-secondary px-5">
-                        {{ __('messages.report.reset_button') }}
-                    </a>
-                    <p class="ml-auto text-sm text-muted">
-                        {{ __('messages.report.summary', [
-                            'trips' => $summary['totals']['trips'],
-                            'tickets' => $summary['totals']['tickets'],
-                            'revenue' => number_format($summary['totals']['revenue'], 0, ',', '.'),
-                        ]) }}
-                    </p>
-                </div>
+                <x-slot:actions>
+                    <div class="flex flex-wrap items-center gap-2 md:col-span-3 xl:col-span-5">
+                        <button type="submit" class="btn btn-primary px-5">
+                            {{ __('messages.report.filter_button') }}
+                        </button>
+                        <a href="{{ route('reports.index') }}" class="btn btn-secondary px-5">
+                            {{ __('messages.report.reset_button') }}
+                        </a>
+                        <p class="ml-auto text-sm text-muted">
+                            {{ __('messages.report.summary', [
+                                'trips' => $summary['totals']['trips'],
+                                'tickets' => $summary['totals']['tickets'],
+                                'revenue' => number_format($summary['totals']['revenue'], 0, ',', '.'),
+                            ]) }}
+                        </p>
+                    </div>
 
-                @foreach ($summary['subtitle'] as $line)
-                    <p class="text-help md:col-span-3 xl:col-span-5">{{ $line }}</p>
-                @endforeach
-            </form>
+                    @foreach ($summary['subtitle'] as $line)
+                        <p class="text-help md:col-span-3 xl:col-span-5">{{ $line }}</p>
+                    @endforeach
+                </x-slot:actions>
+            </x-form.layout>
         </x-slot:filters>
 
         <x-slot:head>

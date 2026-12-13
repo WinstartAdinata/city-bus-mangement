@@ -1,6 +1,6 @@
-@props(['for', 'required' => false])
+@props(['for' => null, 'required' => false])
 
-<label for="{{ $for }}" class="label">
+<label @if ($for) for="{{ $for }}" @endif {{ $attributes->merge(['class' => 'label']) }}>
     {{ $slot }}
 
     @if ($required)

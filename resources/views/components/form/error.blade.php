@@ -1,10 +1,8 @@
-@props(['name'])
+@props([
+    'name' => null,
+    'bind' => null, // ekspresi Alpine untuk nama field dinamis, mis. `passengers[${index}][firstname]`
+])
 
-<p x-cloak x-show="errors['{{ $name }}']" x-text="errors['{{ $name }}']" class="mt-1 text-error">
-</p>
+@php $key = $bind ?? "'{$name}'"; @endphp
 
-@error($name)
-    <p x-show="!errors['{{ $name }}']" class="mt-1 text-error">
-        {{ $message }}
-    </p>
-@enderror
+<p x-cloak x-show="errors[{{ $key }}]" x-text="errors[{{ $key }}]" class="mt-1 text-error"></p>

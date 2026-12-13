@@ -92,21 +92,11 @@
 
     {{-- Grid Dimensions --}}
     <div class="grid grid-cols-2 gap-4 sm:max-w-md">
-        <div class="space-y-1.5">
-            <label class="label">
-                {{ __('messages.seat_layout.rows') }}
-            </label>
+        <x-form.input name="seat_grid_rows" :label="__('messages.seat_layout.rows')" type="number" min="1"
+            :submit="false" x-model.number="rows" @input="updateDimensions()" />
 
-            <input type="number" min="1" x-model.number="rows" @input="updateDimensions()" class="input">
-        </div>
-
-        <div class="space-y-1.5">
-            <label class="label">
-                {{ __('messages.seat_layout.columns') }}
-            </label>
-
-            <input type="number" min="1" x-model.number="columns" @input="updateDimensions()" class="input">
-        </div>
+        <x-form.input name="seat_grid_columns" :label="__('messages.seat_layout.columns')" type="number" min="1"
+            :submit="false" x-model.number="columns" @input="updateDimensions()" />
     </div>
 
     {{-- Seat Layout and Configuration --}}
@@ -185,19 +175,12 @@
                 </div>
 
                 <div class="space-y-4">
-                    <div class="space-y-1.5">
-                        <label class="label">
-                            {{ __('messages.seat_layout.seat_type') }}
-                        </label>
-
-                        <select x-model="selectedSeatClassId" @change="updateSeatClass()" class="input">
-                            <option value="">Select seat type</option>
-
-                            <template x-for="seatClass in seatClasses" :key="seatClass.id">
-                                <option :value="seatClass.id" x-text="seatClass.name"></option>
-                            </template>
-                        </select>
-                    </div>
+                    <x-form.select name="seat_type" :label="__('messages.seat_layout.seat_type')" :submit="false"
+                        x-model="selectedSeatClassId" @change="updateSeatClass()">
+                        <template x-for="seatClass in seatClasses" :key="seatClass.id">
+                            <option :value="seatClass.id" x-text="seatClass.name"></option>
+                        </template>
+                    </x-form.select>
 
                     <div class="flex flex-wrap justify-end gap-2">
                         <button type="button" x-show="!getSelectedSeat()" @click="addSeat()"
@@ -234,6 +217,10 @@
     {{-- Hidden Inputs --}}
     <template x-for="(seat, index) in seats" :key="seat.seat_code">
         <div>
+            <template x-if="seat.id">
+                <input type="hidden" :name="`seats[${index}][id]`" :value="seat.id">
+            </template>
+
             <input type="hidden" :name="`seats[${index}][seat_code]`" :value="seat.seat_code">
 
             <input type="hidden" :name="`seats[${index}][row_number]`" :value="seat.row_number">

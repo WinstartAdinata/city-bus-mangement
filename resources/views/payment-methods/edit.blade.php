@@ -16,11 +16,9 @@
                 <x-form.input name="name" :label="__('messages.payment_method.name')" :placeholder="__('messages.payment_method.name_placeholder')" :value="$paymentMethod->name" :rules="[
                     'required' => true,
                     'max' => 255,
-                ]"
-                    required />
+                ]" />
 
-                <x-form.select name="status" :label="__('messages.payment_method.status')" :options="$statusOptions" :value="$paymentMethod->status ? 1 : 0" :rules="['required' => true]"
-                    required />
+                <x-form.select name="status" :label="__('messages.payment_method.status')" :options="$statusOptions" :value="$paymentMethod->status ? 1 : 0" :rules="['required' => true, 'in' => [0, 1]]" />
             </div>
         </x-form.layout>
     </div>

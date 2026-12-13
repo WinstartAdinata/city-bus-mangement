@@ -16,24 +16,17 @@
         </p>
 
         {{-- Login Form --}}
-        <form action="{{ route('login.process') }}" method="POST" class="space-y-5" x-data="formValidation(@js(__('messages.validation')))"
-            @submit="if (!validateForm()) $event.preventDefault()" novalidate>
-            @csrf
+        <x-form.layout :action="route('login.process')" :show-cancel="false" actions-class=""
+            submit-class="btn btn-primary w-full py-3" :submit-label="__('messages.auth.button')">
 
             {{-- Email --}}
             <x-form.input name="email" :label="__('messages.auth.email')" type="email" :placeholder="__('messages.auth.email_placeholder')" :rules="['required' => true, 'email' => true, 'max' => 255]"
-                :required="true" :value="old('email')" />
+                :required="true" />
 
             {{-- Password --}}
             <x-form.input name="password" :label="__('messages.auth.password')" type="password" :placeholder="__('messages.auth.password_placeholder')" :rules="['required' => true, 'max' => 255]"
                 :required="true" />
-
-            {{-- Submit --}}
-            <button type="submit" class="btn btn-primary w-full py-3">
-                {{ __('messages.auth.button') }}
-            </button>
-
-        </form>
+        </x-form.layout>
 
         {{-- Register Link --}}
         <div class="mt-6 text-center text-sm">

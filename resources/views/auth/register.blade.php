@@ -43,52 +43,46 @@
         </div>
 
         {{-- Register Form --}}
-        <form action="{{ route('register.process') }}" method="POST" class="space-y-6" x-data="formValidation(@js(__('messages.validation')))"
-            @submit="if (!validateForm()) $event.preventDefault()" novalidate>
-            @csrf
+        <x-form.layout :action="route('register.process')" :show-cancel="false" form-class="space-y-6"
+            actions-class="" submit-class="btn btn-primary w-full py-3"
+            :submit-label="__('messages.auth.register_button')">
 
             <div class="grid grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2">
 
                 {{-- First Name --}}
                 <x-form.input name="firstname" :label="__('messages.auth.first_name')" type="text" :placeholder="__('messages.auth.first_name')" :rules="['required' => true, 'max' => 25]"
-                    :required="true" :value="old('firstname')" />
+                    :required="true" />
 
                 {{-- Last Name --}}
                 <x-form.input name="lastname" :label="__('messages.auth.last_name')" type="text" :placeholder="__('messages.auth.last_name')" :rules="['required' => true, 'max' => 25]"
-                    :required="true" :value="old('lastname')" />
+                    :required="true" />
 
                 {{-- Username --}}
                 <x-form.input name="username" :label="__('messages.auth.username')" type="text" :placeholder="__('messages.auth.username')" :rules="['required' => true, 'alpha_dash' => true, 'max' => 25]"
-                    :required="true" :value="old('username')" />
+                    :required="true" />
 
                 {{-- Email --}}
                 <x-form.input name="email" :label="__('messages.auth.email')" type="email" :placeholder="__('messages.auth.email_placeholder')" :rules="['required' => true, 'email' => true, 'max' => 255]"
-                    :required="true" :value="old('email')" />
+                    :required="true" />
 
                 {{-- Phone --}}
                 <x-form.input name="phone" :label="__('messages.auth.phone')" type="tel" placeholder="08123456789" :rules="['required' => true, 'phone_format' => true, 'min' => 7, 'max' => 16]"
-                    :required="true" :value="old('phone')" />
+                    :required="true" />
 
                 {{-- Address --}}
                 <x-form.input name="address" :label="__('messages.auth.address')" type="text" :placeholder="__('messages.auth.address')" :rules="['max' => 255]"
-                    :value="old('address')" />
+                    />
 
                 {{-- Password --}}
                 <x-form.input name="password" :label="__('messages.auth.password')" type="password" :placeholder="__('messages.auth.password_placeholder')" :rules="['required' => true, 'min' => 8, 'max' => 255]"
-                    :required="true" x-ref="password" />
+                    :required="true" />
 
                 {{-- Confirm Password --}}
                 <x-form.input name="password_confirmation" :label="__('messages.auth.password_confirmation')" type="password" :placeholder="__('messages.auth.password_confirmation')"
                     :rules="['required' => true, 'max' => 255, 'confirmed' => 'password']" :required="true" />
 
             </div>
-
-            {{-- Submit --}}
-            <button type="submit" class="btn btn-primary w-full py-3">
-                {{ __('messages.auth.register_button') }}
-            </button>
-
-        </form>
+        </x-form.layout>
 
         {{-- Login Link --}}
         <div class="mt-6 text-center text-sm">

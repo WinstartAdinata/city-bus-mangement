@@ -6,9 +6,9 @@
     <div class="card p-6">
         <x-form.layout :action="route('trips.store')" :submit-label="__('messages.trip.create_button')" :cancel-url="route('trips.index')">
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-                <x-form.input name="departure_at" :label="__('messages.trip.departure')" type="datetime-local" required />
+                <x-form.input name="departure_at" :label="__('messages.trip.departure')" type="datetime-local" :rules="['required' => true, 'after_now' => true]" />
 
-                <x-form.input name="arrival_at" :label="__('messages.trip.arrival')" type="datetime-local" required />
+                <x-form.input name="arrival_at" :label="__('messages.trip.arrival')" type="datetime-local" :rules="['required' => true, 'after' => 'departure_at', 'max_minutes' => 32767]" />
 
                 <x-form.select name="route_id" :label="__('messages.trip.route')" :options="$routes" :required="true" />
 
