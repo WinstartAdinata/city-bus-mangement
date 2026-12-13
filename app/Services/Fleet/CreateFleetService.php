@@ -4,8 +4,8 @@ namespace App\Services\Fleet;
 
 use App\Models\Bus;
 use App\Models\BusType;
+use App\Services\Utilities\CodeGenerator;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class CreateFleetService
@@ -27,26 +27,26 @@ class CreateFleetService
 
             if ($lowerSeats > $busType->max_seat_lower) {
                 throw ValidationException::withMessages([
-                    'seats' => 'Lower Deck exceeds the maximum seat capacity.',
+                    'seats' => __('messages.validation.lower_capacity_exceeded'),
                 ]);
             }
 
             if ($upperSeats > $busType->max_seat_upper) {
                 throw ValidationException::withMessages([
-                    'seats' => 'Upper Deck exceeds the maximum seat capacity.',
+                    'seats' => __('messages.validation.upper_capacity_exceeded'),
                 ]);
             }
 
             if ($upperSeats > 0 && $busType->max_seat_upper === 0) {
                 throw ValidationException::withMessages([
-                    'seats' => 'This bus type does not support Upper Deck.',
+                    'seats' => __('messages.validation.upper_capacity_exceeded'),
                 ]);
             }
 
             $this->validateSeatPositions($seats);
 
             $bus = Bus::create([
-                'bus_code' => 'TEMP-' . Str::uuid(),
+                'bus_code' => CodeGenerator::temporary(),
                 'name' => $data['name'],
                 'brand' => $data['brand'],
                 'plate_number' => $data['plate_number'],
@@ -55,7 +55,7 @@ class CreateFleetService
             ]);
 
             $bus->update([
-                'bus_code' => 'BU' . str_pad($bus->id, 4, '0', STR_PAD_LEFT),
+                'bus_code' => CodeGenerator::make('BU', $bus->id),
             ]);
 
             foreach ($seats as $seat) {
@@ -86,7 +86,7 @@ class CreateFleetService
 
         if ($positions->duplicates()->isNotEmpty()) {
             throw ValidationException::withMessages([
-                'seats' => 'Duplicate seat positions are not allowed.',
+                'seats' => __('messages.validation.seat_position_invalid'),
             ]);
         }
     }

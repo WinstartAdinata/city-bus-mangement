@@ -2,9 +2,9 @@
 
 namespace App\Services\Booking;
 
+use App\Enums\BookingStatus;
 use App\Models\Booking;
 use App\Models\PaymentMethod;
-use App\Models\Seat;
 use App\Models\Trip;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -18,21 +18,30 @@ class UpdateBookingService
         return DB::transaction(function () use ($booking, $data) {
             $booking = Booking::lockForUpdate()->findOrFail($booking->id);
             $trip = Trip::with('route')->lockForUpdate()->findOrFail($data['trip_id']);
-            if ($trip->departure_at->isPast()) throw ValidationException::withMessages(['trip_id' => __('messages.booking.trip_unavailable')]);
-            $payment = PaymentMethod::where('status', true)->find($data['payment_method_id']);
-            if (!$payment) throw ValidationException::withMessages(['payment_method_id' => __('messages.booking.payment_invalid')]);
-            $seatIds = collect($data['passengers'])->pluck('seat_id')->map(fn($id) => (int) $id);
-            if ($seatIds->duplicates()->isNotEmpty()) throw ValidationException::withMessages(['passengers' => __('messages.booking.duplicate_seat')]);
-            $seats = Seat::with('seatClass')->where('bus_id', $trip->bus_id)->whereIn('id', $seatIds)->lockForUpdate()->get()->keyBy('id');
-            if ($seats->count() !== $seatIds->count()) throw ValidationException::withMessages(['passengers' => __('messages.booking.seat_invalid')]);
-            $taken = DB::table('booking_passengers')
-                ->join('bookings', 'bookings.id', '=', 'booking_passengers.booking_id')
-                ->where('booking_passengers.trip_id', $trip->id)
-                ->whereIn('booking_passengers.seat_id', $seatIds)
-                ->where('booking_passengers.booking_id', '!=', $booking->id)
-                ->where('bookings.status', '!=', 'cancelled')
-                ->exists();
-            if ($taken) throw ValidationException::withMessages(['passengers' => __('messages.booking.seat_unavailable')]);
+
+            // Booking pada trip yang sudah lewat tetap bisa diubah, asal tripnya tidak diganti.
+            if ($trip->departure_at->isPast() && $trip->id !== (int) $booking->trip_id) {
+                throw ValidationException::withMessages([
+                    'trip_id' => __('messages.booking.trip_unavailable'),
+                ]);
+            }
+
+            // Metode pembayaran yang sudah nonaktif boleh dipertahankan.
+            $payment = PaymentMethod::where(
+                fn($query) => $query->where('status', true)->orWhere('id', $booking->payment_method_id)
+            )->find($data['payment_method_id']);
+
+            if (!$payment) {
+                throw ValidationException::withMessages([
+                    'payment_method_id' => __('messages.booking.payment_invalid'),
+                ]);
+            }
+
+            $seats = $this->creator->resolveSeats($trip, $data['passengers']);
+
+            if ($data['status'] !== BookingStatus::Cancelled->value) {
+                $this->creator->ensureSeatsAvailable($trip, $seats, $booking->id);
+            }
 
             $booking->update([
                 'trip_id' => $trip->id,
@@ -40,8 +49,10 @@ class UpdateBookingService
                 'payment_method_name' => $payment->name,
                 'status' => $data['status'],
             ]);
+
             $booking->passengers()->delete();
             $this->creator->syncPassengers($booking, $data['passengers'], $trip, $seats);
+
             return $booking->load(['passengers', 'trip', 'paymentMethod']);
         });
     }

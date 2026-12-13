@@ -6,11 +6,19 @@ use App\Models\Bus;
 use App\Models\Route as BusRoute;
 use App\Models\Trip;
 use Carbon\Carbon;
+use Illuminate\Validation\ValidationException;
 
 class UpdateTripService
 {
     public function execute(Trip $trip, array $data): Trip
     {
+        // Kursi penumpang milik bus lama, jadi bus tidak boleh diganti.
+        if ((int) $data['bus_id'] !== (int) $trip->bus_id && $trip->bookings()->exists()) {
+            throw ValidationException::withMessages([
+                'bus_id' => __('messages.trip.bus_locked'),
+            ]);
+        }
+
         $route = BusRoute::with(['origin', 'destination'])
             ->findOrFail($data['route_id']);
 

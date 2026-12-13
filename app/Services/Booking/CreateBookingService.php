@@ -8,10 +8,12 @@ use App\Models\PaymentMethod;
 use App\Models\Seat;
 use App\Models\Trip;
 use App\Models\User;
+use App\Services\Utilities\CodeGenerator;
 use App\Services\Utilities\PriceCalculator;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Support\Carbon;
 
 class CreateBookingService
 {
@@ -37,42 +39,11 @@ class CreateBookingService
                 ]);
             }
 
-            $seatIds = collect($data['passengers'])
-                ->pluck('seat_id')
-                ->map(fn($id) => (int) $id);
-
-            if ($seatIds->duplicates()->isNotEmpty()) {
-                throw ValidationException::withMessages([
-                    'passengers' => __('messages.booking.duplicate_seat'),
-                ]);
-            }
-
-            $seats = Seat::with('seatClass')
-                ->where('bus_id', $trip->bus_id)
-                ->whereIn('id', $seatIds)
-                ->lockForUpdate()
-                ->get()
-                ->keyBy('id');
-
-            if ($seats->count() !== $seatIds->count()) {
-                throw ValidationException::withMessages([
-                    'passengers' => __('messages.booking.seat_invalid'),
-                ]);
-            }
-
-            $taken = DB::table('booking_passengers')
-                ->where('trip_id', $trip->id)
-                ->whereIn('seat_id', $seatIds)
-                ->exists();
-
-            if ($taken) {
-                throw ValidationException::withMessages([
-                    'passengers' => __('messages.booking.seat_unavailable'),
-                ]);
-            }
+            $seats = $this->resolveSeats($trip, $data['passengers']);
+            $this->ensureSeatsAvailable($trip, $seats);
 
             $booking = Booking::create([
-                'book_code' => null,
+                'book_code' => CodeGenerator::temporary(),
                 'user_id' => $user->id,
                 'trip_id' => $trip->id,
                 'payment_method_id' => $payment->id,
@@ -82,52 +53,71 @@ class CreateBookingService
             ]);
 
             $booking->update([
-                'book_code' => 'BK' . str_pad(
-                    (string) $booking->id,
-                    6,
-                    '0',
-                    STR_PAD_LEFT
-                ),
+                'book_code' => CodeGenerator::make('BK', $booking->id),
             ]);
 
-            $this->syncPassengers(
-                $booking,
-                $data['passengers'],
-                $trip,
-                $seats
-            );
+            $this->syncPassengers($booking, $data['passengers'], $trip, $seats);
 
-            return $booking->load([
-                'passengers',
-                'trip',
-                'paymentMethod',
-            ]);
+            return $booking->load(['passengers', 'trip', 'paymentMethod']);
         });
     }
 
-    public function syncPassengers(
-        Booking $booking,
-        array $passengers,
-        Trip $trip,
-        $seats
-    ): void {
+    /** Kursi yang dipilih harus unik dan milik bus pada trip. */
+    public function resolveSeats(Trip $trip, array $passengers): Collection
+    {
+        $seatIds = collect($passengers)
+            ->pluck('seat_id')
+            ->map(fn($id) => (int) $id);
+
+        if ($seatIds->duplicates()->isNotEmpty()) {
+            throw ValidationException::withMessages([
+                'passengers' => __('messages.booking.duplicate_seat'),
+            ]);
+        }
+
+        $seats = Seat::with('seatClass')
+            ->where('bus_id', $trip->bus_id)
+            ->whereIn('id', $seatIds)
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('id');
+
+        if ($seats->count() !== $seatIds->count()) {
+            throw ValidationException::withMessages([
+                'passengers' => __('messages.booking.seat_invalid'),
+            ]);
+        }
+
+        return $seats;
+    }
+
+    /** Kursi milik booking yang dibatalkan dianggap kosong kembali. */
+    public function ensureSeatsAvailable(Trip $trip, Collection $seats, ?int $ignoreBookingId = null): void
+    {
+        $taken = DB::table('booking_passengers')
+            ->join('bookings', 'bookings.id', '=', 'booking_passengers.booking_id')
+            ->where('booking_passengers.trip_id', $trip->id)
+            ->whereIn('booking_passengers.seat_id', $seats->keys())
+            ->where('bookings.status', '!=', BookingStatus::Cancelled->value)
+            ->when($ignoreBookingId, fn($query) => $query->where('bookings.id', '!=', $ignoreBookingId))
+            ->exists();
+
+        if ($taken) {
+            throw ValidationException::withMessages([
+                'passengers' => __('messages.booking.seat_unavailable'),
+            ]);
+        }
+    }
+
+    public function syncPassengers(Booking $booking, array $passengers, Trip $trip, Collection $seats): void
+    {
         $total = 0;
 
         foreach ($passengers as $data) {
             $seat = $seats->get((int) $data['seat_id']);
-
             $birth = Carbon::parse($data['birth_date']);
-
-            $type = PriceCalculator::passengerType(
-                $birth,
-                $trip->departure_at
-            );
-
-            $price = PriceCalculator::price(
-                $trip->route,
-                $seat,
-                $type
-            );
+            $type = PriceCalculator::passengerType($birth, $trip->departure_at);
+            $price = PriceCalculator::price($trip->route, $seat, $type);
 
             $booking->passengers()->create([
                 'trip_id' => $trip->id,
@@ -147,8 +137,6 @@ class CreateBookingService
             $total += $price;
         }
 
-        $booking->update([
-            'total_amount' => $total,
-        ]);
+        $booking->update(['total_amount' => $total]);
     }
 }

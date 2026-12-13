@@ -3,6 +3,7 @@
 namespace App\Services\Fleet;
 
 use App\Models\Bus;
+use App\Models\BookingPassenger;
 use App\Models\BusType;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -26,13 +27,13 @@ class UpdateFleetService
 
             if ($lowerSeats > $busType->max_seat_lower) {
                 throw ValidationException::withMessages([
-                    'seats' => 'Lower Deck exceeds the maximum seat capacity.',
+                    'seats' => __('messages.validation.lower_capacity_exceeded'),
                 ]);
             }
 
             if ($upperSeats > $busType->max_seat_upper) {
                 throw ValidationException::withMessages([
-                    'seats' => 'Upper Deck exceeds the maximum seat capacity.',
+                    'seats' => __('messages.validation.upper_capacity_exceeded'),
                 ]);
             }
 
@@ -65,6 +66,12 @@ class UpdateFleetService
 
             $removeIds = array_diff($existingIds, $keepIds);
 
+            if (BookingPassenger::whereIn('seat_id', $removeIds)->exists()) {
+                throw ValidationException::withMessages([
+                    'seats' => __('messages.fleet.seat_booked'),
+                ]);
+            }
+
             if (!empty($removeIds)) {
                 $bus->seats()->whereIn('id', $removeIds)->delete();
             }
@@ -79,11 +86,12 @@ class UpdateFleetService
                     ->whereIn('id', $keepIds)
                     ->update([
                         'seat_code' => DB::raw("CONCAT('TMP-', id)"),
-                        'deck' => '__temporary__',
-                        'row_number' => 1,
-                        'column_number' => DB::raw('id'),
+                        'row_number' => DB::raw('1000000 + id'),
                     ]);
             }
+
+            // Muat ulang setelah dipindah, supaya semua nilai asli ikut tersimpan lagi.
+            $existingSeats = $bus->seats()->get()->keyBy('id');
 
             foreach ($seats as $seatData) {
                 $seatAttributes = [
@@ -119,7 +127,7 @@ class UpdateFleetService
 
         if ($positions->duplicates()->isNotEmpty()) {
             throw ValidationException::withMessages([
-                'seats' => 'Duplicate seat positions are not allowed.',
+                'seats' => __('messages.validation.seat_position_invalid'),
             ]);
         }
     }

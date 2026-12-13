@@ -7,6 +7,7 @@ use App\Enums\BookingStatus;
 use App\Models\Booking;
 use App\Models\PaymentMethod;
 use App\Models\Trip;
+use App\Services\Utilities\PriceCalculator;
 use Illuminate\Support\Carbon;
 
 class GetBookingOptionService
@@ -14,8 +15,10 @@ class GetBookingOptionService
     public function execute(?Booking $booking = null): array
     {
         $trips = Trip::query()
-            ->with(['bus.seats.seatClass', 'bookingPassengers' => fn($query) => $query->whereHas('booking', fn($bookingQuery) => $bookingQuery->where('status', '!=', BookingStatus::Cancelled->value))])
-            ->where('departure_at', '>', now())
+            ->with(['route', 'bus.seats.seatClass', 'bookingPassengers' => fn($query) => $query->whereHas('booking', fn($bookingQuery) => $bookingQuery->where('status', '!=', BookingStatus::Cancelled->value))])
+            // Saat edit, trip milik booking tetap tampil walau sudah berangkat.
+            ->where(fn($query) => $query->where('departure_at', '>', now())
+                ->when($booking, fn($query) => $query->orWhere('id', $booking->trip_id)))
             ->orderBy('departure_at')
             ->get()
             ->map(function (Trip $trip) use ($booking) {
@@ -31,6 +34,7 @@ class GetBookingOptionService
                     'departure' => $trip->departure_at->format('d M Y H:i'),
                     'arrival' => $trip->arrival_at->format('d M Y H:i'),
                     'bus' => $trip->bus_name,
+                    'departureDate' => $trip->departure_at->format('Y-m-d'),
                     'seats' => $trip->bus->seats->map(fn($seat) => [
                         'id' => $seat->id,
                         'code' => $seat->seat_code,
@@ -38,7 +42,9 @@ class GetBookingOptionService
                         'column' => $seat->column_number,
                         'deck' => $seat->deck->value,
                         'class' => $seat->seatClass->name,
-                        'price' => $seat->price + $seat->seatClass->price,
+                        // Rumus yang sama dengan saat disimpan.
+                        'adultPrice' => PriceCalculator::price($trip->route, $seat, 'adult'),
+                        'childPrice' => PriceCalculator::price($trip->route, $seat, 'child'),
                         'taken' => in_array((string) $seat->id, $takenIds, true),
                     ])->values()->all(),
                 ];
@@ -46,7 +52,10 @@ class GetBookingOptionService
 
         return [
             'trips' => $trips,
-            'paymentMethods' => PaymentMethod::where('status', true)->orderBy('name')->get(),
+            'paymentMethods' => PaymentMethod::where('status', true)
+                ->when($booking, fn($query) => $query->orWhere('id', $booking->payment_method_id))
+                ->orderBy('name')
+                ->get(),
             'bookingStatuses' => collect(BookingStatus::cases())->map(fn($status) => [
                 'value' => $status->value,
                 'label' => __('messages.booking.status_' . $status->value),

@@ -6,8 +6,12 @@ use App\Models\Trip;
 
 class DeleteTripService
 {
-    public function execute(Trip $trip): void
+    public function execute(Trip $trip): bool
     {
-        $trip->delete();
+        if ($trip->bookings()->exists()) {
+            return false;
+        }
+
+        return $trip->delete();
     }
 }
