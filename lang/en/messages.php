@@ -52,6 +52,16 @@ return [
         'date' => 'Please enter a valid date.',
         'after_or_equal' => 'The end date must not be earlier than the start date.',
         'phone_format' => 'The phone number must contain numbers only.',
+        'alpha_dash' => 'Only letters, numbers, dashes, and underscores are allowed.',
+        'boolean' => 'The selected value is invalid.',
+        'in' => 'The selected value is invalid.',
+        'array' => 'The submitted data is invalid.',
+        'distinct' => 'This value is duplicated.',
+        'before_today' => 'The date must be before today.',
+        'after_now' => 'The time must be later than now.',
+        'after' => 'The arrival must be later than the departure.',
+        'max_duration' => 'The trip duration is too long.',
+        'passengers_required' => 'Please add at least one passenger.',
         'seats_required' => 'Please add at least one seat.',
         'seat_class_required' => 'Please select a seat type for every seat.',
         'seat_position_invalid' => 'One or more seat positions are invalid.',
@@ -121,6 +131,7 @@ return [
         'updated' => 'The account has been updated successfully.',
         'deleted' => 'The account has been deleted successfully.',
         'delete_self' => 'You cannot delete your own account.',
+        'delete_has_bookings' => 'This account cannot be deleted because it has bookings.',
     ],
 
     'password' => [
@@ -185,6 +196,7 @@ return [
         'created' => 'The payment method has been created successfully.',
         'updated' => 'The payment method has been updated successfully.',
         'deleted' => 'The payment method has been deleted successfully.',
+        'delete_failed' => 'This payment method cannot be deleted because it is used by a booking.',
     ],
 
     'seat' => [
@@ -243,6 +255,8 @@ return [
         'created' => 'The trip has been created successfully.',
         'updated' => 'The trip has been updated successfully.',
         'deleted' => 'The trip has been deleted successfully.',
+        'delete_failed' => 'This trip cannot be deleted because it already has bookings.',
+        'bus_locked' => 'The bus cannot be changed because this trip already has bookings.',
     ],
 
     'booking' => [
@@ -300,6 +314,7 @@ return [
         'created' => 'Fleet created successfully.',
         'updated' => 'Fleet updated successfully.',
         'deleted' => 'Bus has been deleted successfully.',
+        'seat_booked' => 'A seat that already has a booking cannot be removed.',
         'delete_failed' => 'This bus cannot be deleted because it is already assigned to a trip.',
     ],
 

@@ -52,6 +52,16 @@ return [
         'phone_format' => 'Nomor telepon hanya boleh berisi angka.',
         'date' => 'Masukkan tanggal yang valid.',
         'after_or_equal' => 'Tanggal akhir tidak boleh lebih awal dari tanggal awal.',
+        'alpha_dash' => 'Hanya boleh berisi huruf, angka, strip, dan garis bawah.',
+        'boolean' => 'Nilai yang dipilih tidak valid.',
+        'in' => 'Nilai yang dipilih tidak valid.',
+        'array' => 'Data yang dikirim tidak valid.',
+        'distinct' => 'Nilai ini duplikat.',
+        'before_today' => 'Tanggal harus sebelum hari ini.',
+        'after_now' => 'Waktu harus setelah saat ini.',
+        'after' => 'Waktu kedatangan harus setelah keberangkatan.',
+        'max_duration' => 'Durasi perjalanan terlalu panjang.',
+        'passengers_required' => 'Silakan tambahkan minimal satu penumpang.',
         'seats_required' => 'Silakan tambahkan minimal satu kursi.',
         'seat_class_required' => 'Silakan pilih tipe untuk setiap kursi.',
         'seat_position_invalid' => 'Terdapat posisi kursi yang tidak valid.',
@@ -121,6 +131,7 @@ return [
         'updated' => 'Akun berhasil diperbarui.',
         'deleted' => 'Akun berhasil dihapus.',
         'delete_self' => 'Anda tidak dapat menghapus akun sendiri.',
+        'delete_has_bookings' => 'Akun tidak dapat dihapus karena memiliki pemesanan.',
     ],
 
     'password' => [
@@ -185,6 +196,7 @@ return [
         'created' => 'Metode pembayaran berhasil ditambahkan.',
         'updated' => 'Metode pembayaran berhasil diperbarui.',
         'deleted' => 'Metode pembayaran berhasil dihapus.',
+        'delete_failed' => 'Metode pembayaran tidak dapat dihapus karena sudah dipakai pemesanan.',
     ],
 
     'seat' => [
@@ -243,6 +255,8 @@ return [
         'created' => 'Trip berhasil ditambahkan.',
         'updated' => 'Trip berhasil diperbarui.',
         'deleted' => 'Trip berhasil dihapus.',
+        'delete_failed' => 'Trip tidak dapat dihapus karena sudah memiliki pemesanan.',
+        'bus_locked' => 'Bus tidak dapat diganti karena trip ini sudah memiliki pemesanan.',
     ],
 
     'booking' => [
@@ -298,6 +312,7 @@ return [
         'delete_title' => 'Hapus Bus',
         'delete_confirmation' => 'Apakah Anda yakin ingin menghapus bus ini?',
         'deleted' => 'Bus berhasil dihapus.',
+        'seat_booked' => 'Kursi yang sudah dipesan tidak dapat dihapus.',
         'delete_failed' => 'Bus tidak dapat dihapus karena sudah digunakan pada perjalanan.',
         'created' => 'Armada berhasil ditambahkan.',
         'updated' => 'Armada berhasil diperbarui.',
