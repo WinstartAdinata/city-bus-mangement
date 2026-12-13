@@ -7,6 +7,7 @@ use App\Models\PaymentMethod;
 use App\Models\Seat;
 use App\Models\Trip;
 use App\Models\User;
+use App\Services\Utilities\CodeGenerator;
 use App\Services\Utilities\PriceCalculator;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -61,8 +62,6 @@ class BookingSeeder extends Seeder
             ];
         });
 
-        $bookingNumber = 1;
-
         foreach ($monthlyTargets as $month => $target) {
             $monthTrips = $trips->filter(
                 fn(Trip $trip) => $trip->departure_at->year === 2026
@@ -96,8 +95,7 @@ class BookingSeeder extends Seeder
                     $seats,
                     $paymentMethods->random(),
                     fake()->randomElement($statuses),
-                    $bookedAt,
-                    $bookingNumber++
+                    $bookedAt
                 );
             }
         }
@@ -109,12 +107,11 @@ class BookingSeeder extends Seeder
         Collection $seats,
         PaymentMethod $paymentMethod,
         string $status,
-        Carbon $bookedAt,
-        int $number
+        Carbon $bookedAt
     ): void {
-        DB::transaction(function () use ($user, $trip, $seats, $paymentMethod, $status, $bookedAt, $number) {
+        DB::transaction(function () use ($user, $trip, $seats, $paymentMethod, $status, $bookedAt) {
             $booking = Booking::create([
-                'book_code' => 'BK' . str_pad($number, 6, '0', STR_PAD_LEFT),
+                'book_code' => CodeGenerator::temporary(),
                 'user_id' => $user->id,
                 'trip_id' => $trip->id,
                 'payment_method_id' => $paymentMethod->id,
@@ -124,6 +121,8 @@ class BookingSeeder extends Seeder
                 'booker_name' => $user->firstname . ' ' . $user->lastname,
                 'payment_method_name' => $paymentMethod->name,
             ]);
+
+            $booking->update(['book_code' => CodeGenerator::make('BK', $booking->id)]);
 
             $lastName = fake()->lastName();
             $count = $seats->count();
@@ -155,7 +154,7 @@ class BookingSeeder extends Seeder
                     'firstname' => fake()->firstName(),
                     'lastname' => $lastName,
                     'birth_date' => $birthDate,
-                    'phone' => fake()->phoneNumber(),
+                    'phone' => fake()->numerify('08##########'),
                     'id_number' => fake()->numerify('################'),
                     'gender' => fake()->randomElement(['male', 'female']),
                     'passenger_type' => $passengerType,

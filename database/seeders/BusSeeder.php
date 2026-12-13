@@ -9,6 +9,7 @@ use App\Models\Bus;
 use App\Models\BusType;
 use App\Models\Seat;
 use App\Models\SeatClass;
+use App\Services\Utilities\CodeGenerator;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 
@@ -68,7 +69,7 @@ class BusSeeder extends Seeder
 
             $bus->fill([
                 'bus_code' => $bus->bus_code
-                    ?? 'TMP-' . str_replace(' ', '', $data['plate_number']),
+                    ?? CodeGenerator::temporary(),
                 'name' => $data['name'],
                 'brand' => $data['brand'],
                 'bus_type_id' => $types[$data['type']],
@@ -78,12 +79,7 @@ class BusSeeder extends Seeder
             $bus->save();
 
             $bus->update([
-                'bus_code' => 'BU' . str_pad(
-                    $bus->id,
-                    4,
-                    '0',
-                    STR_PAD_LEFT
-                ),
+                'bus_code' => CodeGenerator::make('BU', $bus->id),
             ]);
 
             if (!$isNew) {
