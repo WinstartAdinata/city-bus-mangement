@@ -39,7 +39,6 @@
             <option value="">{{ $placeholder }}</option>
         @endif
 
-        {{-- Slot dipakai bila opsi dibuat manual / oleh Alpine --}}
         @if ($slot->isNotEmpty())
             {{ $slot }}
         @else

@@ -12,7 +12,7 @@ class GetBookingListService
         return Booking::query()
             ->with(['user', 'trip', 'paymentMethod', 'passengers'])
             ->withCount('passengers')
-            ->latest('booked_at')
-            ->paginate(10);
+            ->orderBy('book_code')
+            ->paginate(5);
     }
 }
