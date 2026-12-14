@@ -46,31 +46,35 @@
         </x-slot:filters>
 
         <x-slot:head>
-            <th class="w-[5%]">{{ __('messages.report.number') }}</th>
+            <th class="w-[6%]">{{ __('messages.report.number') }}</th>
             <th class="w-[10%]">{{ __('messages.report.trip_code') }}</th>
-            <th class="w-[14%]">{{ __('messages.report.book_code') }}</th>
-            <th class="w-[17%]">{{ __('messages.report.bus') }}</th>
-            <th class="w-[17%]">{{ __('messages.report.route') }}</th>
-            <th class="w-[13%]">{{ __('messages.report.passengers') }}</th>
-            <th class="w-[8%] text-right">{{ __('messages.report.tickets') }}</th>
-            <th class="w-[16%] text-right">{{ __('messages.report.revenue') }}</th>
+            <th class="w-[18%]">{{ __('messages.report.bus') }}</th>
+            <th class="w-[15%]">{{ __('messages.report.route') }}</th>
+            <th class="w-[12%]">{{ __('messages.report.departure') }}</th>
+            <th class="w-[12%]">{{ __('messages.report.arrival') }}</th>
+            <th class="w-[15%]">{{ __('messages.report.passengers') }}</th>
+            <th class="w-auto text-right">{{ __('messages.report.revenue') }}</th>
         </x-slot:head>
 
         <x-slot:body>
             @foreach ($trips as $trip)
-                @php $codes = $trip->bookings->pluck('book_code')->implode(', '); @endphp
                 <tr class="row-hover">
                     <td class="truncate">{{ $trips->firstItem() + $loop->index }}</td>
                     <td class="truncate">
                         <a href="{{ route('reports.show', $trip->id) }}"
                             class="font-semibold text-primary-ink hover:underline">{{ $trip->trip_code }}</a>
                     </td>
-                    <td class="truncate" title="{{ $codes }}">{{ $codes }}</td>
                     <td class="truncate" title="{{ $trip->bus_name }} ({{ $trip->bus_type_name }})">
                         {{ $trip->bus_name }} <span class="text-subtle">({{ $trip->bus_type_name }})</span>
                     </td>
                     <td class="truncate" title="{{ $trip->origin_city_name }} → {{ $trip->destination_city_name }}">
                         {{ $trip->origin_city_name }} → {{ $trip->destination_city_name }}
+                    </td>
+                    <td class="truncate">
+                        {{ $trip->departure_at->format('d M Y') }}
+                    </td>
+                    <td class="truncate">
+                        {{ $trip->arrival_at->format('d M Y') }}
                     </td>
                     <td class="truncate">
                         {{ $trip->adults_count + $trip->children_count }}
@@ -79,7 +83,6 @@
                             {{ $trip->children_count }} {{ __('messages.report.child') }})
                         </span>
                     </td>
-                    <td class="text-right">{{ $trip->tickets_count }}</td>
                     <td class="truncate text-right font-medium text-ink">
                         Rp {{ number_format((int) $trip->revenue, 0, ',', '.') }}
                     </td>
