@@ -19,14 +19,12 @@ class UpdateBookingService
             $booking = Booking::lockForUpdate()->findOrFail($booking->id);
             $trip = Trip::with('route')->lockForUpdate()->findOrFail($data['trip_id']);
 
-            // Booking pada trip yang sudah lewat tetap bisa diubah, asal tripnya tidak diganti.
             if ($trip->departure_at->isPast() && $trip->id !== (int) $booking->trip_id) {
                 throw ValidationException::withMessages([
                     'trip_id' => __('messages.booking.trip_unavailable'),
                 ]);
             }
 
-            // Metode pembayaran yang sudah nonaktif boleh dipertahankan.
             $payment = PaymentMethod::where(
                 fn($query) => $query->where('status', true)->orWhere('id', $booking->payment_method_id)
             )->find($data['payment_method_id']);

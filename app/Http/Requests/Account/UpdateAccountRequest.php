@@ -18,7 +18,6 @@ class UpdateAccountRequest extends BaseRequest
             'username' => [
                 'required',
                 'string',
-                // Username lama (mis. berisi titik) tetap boleh selama tidak diganti.
                 Rule::when($this->input('username') !== $account->username, ['alpha_dash']),
                 'max:25',
                 Rule::unique('users', 'username')->ignore($account->id),

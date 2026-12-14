@@ -43,9 +43,8 @@
         </div>
 
         {{-- Register Form --}}
-        <x-form.layout :action="route('register.process')" :show-cancel="false" form-class="space-y-6"
-            actions-class="" submit-class="btn btn-primary w-full py-3"
-            :submit-label="__('messages.auth.register_button')">
+        <x-form.layout :action="route('register.process')" :show-cancel="false" form-class="space-y-6" actions-class=""
+            submit-class="btn btn-primary w-full py-3" :submit-label="__('messages.auth.register_button')">
 
             <div class="grid grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2">
 
@@ -70,8 +69,7 @@
                     :required="true" />
 
                 {{-- Address --}}
-                <x-form.input name="address" :label="__('messages.auth.address')" type="text" :placeholder="__('messages.auth.address')" :rules="['max' => 255]"
-                    />
+                <x-form.input name="address" :label="__('messages.auth.address')" type="text" :placeholder="__('messages.auth.address')" :rules="['max' => 255]" />
 
                 {{-- Password --}}
                 <x-form.input name="password" :label="__('messages.auth.password')" type="password" :placeholder="__('messages.auth.password_placeholder')" :rules="['required' => true, 'min' => 8, 'max' => 255]"

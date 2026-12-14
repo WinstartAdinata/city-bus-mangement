@@ -1,5 +1,6 @@
 @props(['trips', 'paymentMethods', 'genders', 'initialPassengers', 'bookingStatuses' => [], 'booking' => null])
-<div x-data="bookingForm()" @form-validate.window="checkBooking($event.detail)" class="space-y-8">
+<div x-data="bookingForm()"
+    @form-validate.window="checkBooking($event.detail)" class="space-y-8">
     <script>
         function bookingForm() {
             return {
@@ -147,109 +148,161 @@
                     @foreach ($bookingStatuses as $statusOption)
                         <option value="{{ $statusOption['value'] }}" @selected(old('status', $booking->status->value) === $statusOption['value'])>
                             {{ $statusOption['label'] }}
-                        </option>
+                        </option> @endforeach
+    </x-form.select>
+    @endif
+</div>
+<div x-show="trip" x-cloak class="grid grid-cols-1 gap-3 rounded-lg bg-surface-muted p-4 text-sm sm:grid-cols-3">
+    <p><span class="text-muted">{{ __('messages.booking.route') }}:</span> <strong
+            x-text="trip?.origin + ' - ' + trip?.destination"></strong></p>
+    <p><span class="text-muted">{{ __('messages.booking.departure') }}:</span> <strong x-text="trip?.departure"></strong>
+    </p>
+    <p><span class="text-muted">{{ __('messages.booking.bus') }}:</span> <strong x-text="trip?.bus"></strong></p>
+</div>
+</section>
+<section class="space-y-4 border-t border-line pt-6">
+    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div>
+            <h2 class="section-title">{{ __('messages.booking.passenger_information') }}</h2>
+            <p class="text-help">{{ __('messages.booking.passenger_description') }}</p>
+        </div><button type="button" @click="addPassenger()" class="btn btn-sm btn-soft">+
+            {{ __('messages.booking.add_passenger') }}</button>
+    </div>
+    <x-form.error name="passengers" />
+
+    <template x-for="(passenger, index) in passengers" :key="index">
+        <div class="space-y-4 rounded-xl border border-line p-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-semibold text-ink">{{ __('messages.booking.passenger') }} <span
+                        x-text="index + 1"></span></h3>
+                <div class="flex items-center gap-3">
+                    <button type="button" @click="selectPassenger(index)"
+                        :class="activePassengerIndex === index ? 'text-blue-950 font-bold' : 'text-blue-800 font-medium'"
+                        class="text-sm">
+                        <span
+                            x-text="activePassengerIndex === index ? @js(__('messages.booking.stop_assigning_seat')) : @js(__('messages.booking.choose_seat_for_passenger'))"></span>
+                    </button>
+                    <button type="button" x-show="passengers.length > 1" @click="removePassenger(index)"
+                        class="text-sm font-medium text-red-600">{{ __('messages.booking.remove') }}</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <x-form.input name="firstname" bind="`passengers[${index}][firstname]`" :label="__('messages.booking.firstname')"
+                    :placeholder="__('messages.booking.firstname_placeholder')" :rules="['max' => 100]" :required="true" x-model="passenger.firstname" />
+
+                <x-form.input name="lastname" bind="`passengers[${index}][lastname]`" :label="__('messages.booking.lastname')"
+                    :placeholder="__('messages.booking.lastname_placeholder')" :rules="['max' => 100]" :required="true" x-model="passenger.lastname" />
+
+                <x-form.input name="birth_date" bind="`passengers[${index}][birth_date]`" type="date"
+                    :label="__('messages.booking.birth_date')" :rules="['before_today' => true]" :required="true" max="{{ now()->subDay()->toDateString() }}"
+                    x-model="passenger.birth_date" />
+
+                <x-form.select name="gender" bind="`passengers[${index}][gender]`" :label="__('messages.booking.gender')"
+                    :placeholder="__('messages.booking.gender_placeholder')" :rules="['in' => array_column(collect($genders)->all(), 'value')]" :required="true" x-model="passenger.gender">
+                    @foreach ($genders as $gender)
+                        <option value="{{ $gender['value'] }}">{{ $gender['label'] }}</option>
                     @endforeach
                 </x-form.select>
-            @endif
-        </div>
-        <div x-show="trip" x-cloak class="grid grid-cols-1 gap-3 rounded-lg bg-surface-muted p-4 text-sm sm:grid-cols-3">
-            <p><span class="text-muted">{{ __('messages.booking.route') }}:</span> <strong x-text="trip?.origin + ' - ' + trip?.destination"></strong></p>
-            <p><span class="text-muted">{{ __('messages.booking.departure') }}:</span> <strong x-text="trip?.departure"></strong></p>
-            <p><span class="text-muted">{{ __('messages.booking.bus') }}:</span> <strong x-text="trip?.bus"></strong></p>
-        </div>
-    </section>
-    <section class="space-y-4 border-t border-line pt-6">
-        <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"><div><h2 class="section-title">{{ __('messages.booking.passenger_information') }}</h2><p class="text-help">{{ __('messages.booking.passenger_description') }}</p></div><button type="button" @click="addPassenger()" class="btn btn-sm btn-soft">+ {{ __('messages.booking.add_passenger') }}</button></div>
-        <x-form.error name="passengers" />
 
-        <template x-for="(passenger, index) in passengers" :key="index">
-            <div class="space-y-4 rounded-xl border border-line p-4">
-                <div class="flex items-center justify-between">
-                    <h3 class="font-semibold text-ink">{{ __('messages.booking.passenger') }} <span x-text="index + 1"></span></h3>
-                    <div class="flex items-center gap-3">
-                        <button type="button" @click="selectPassenger(index)"
-                            :class="activePassengerIndex === index ? 'text-blue-950 font-bold' : 'text-blue-800 font-medium'"
-                            class="text-sm">
-                            <span x-text="activePassengerIndex === index ? @js(__('messages.booking.stop_assigning_seat')) : @js(__('messages.booking.choose_seat_for_passenger'))"></span>
-                        </button>
-                        <button type="button" x-show="passengers.length > 1" @click="removePassenger(index)"
-                            class="text-sm font-medium text-red-600">{{ __('messages.booking.remove') }}</button>
+                <x-form.input name="id_number" bind="`passengers[${index}][id_number]`" :label="__('messages.booking.id_number')"
+                    :placeholder="__('messages.booking.id_number_placeholder')" :rules="['max' => 50]" :required="true" x-model="passenger.id_number" />
+
+                <x-form.input name="phone" bind="`passengers[${index}][phone]`" type="tel" :label="__('messages.booking.phone')"
+                    :placeholder="__('messages.booking.phone_placeholder')" :rules="['phone_format' => true, 'min' => 7, 'max' => 16]" x-model="passenger.phone" />
+
+                <div class="space-y-1.5 md:col-span-2">
+                    <span class="label">{{ __('messages.booking.selected_seat') }} <span
+                            class="text-red-600">*</span></span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span x-show="passenger.seat_id" x-text="findSeat(passenger.seat_id)?.code"
+                            class="rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-900"></span>
+                        <span x-show="!passenger.seat_id"
+                            class="text-sm text-muted">{{ __('messages.booking.no_seat_selected') }}</span>
                     </div>
+                    <x-form.input name="seat_id" bind="`passengers[${index}][seat_id]`" type="hidden"
+                        :rules="['distinct' => true]" :required="true" x-model="passenger.seat_id" />
                 </div>
-
-                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <x-form.input name="firstname" bind="`passengers[${index}][firstname]`"
-                        :label="__('messages.booking.firstname')" :placeholder="__('messages.booking.firstname_placeholder')"
-                        :rules="['max' => 100]" :required="true" x-model="passenger.firstname" />
-
-                    <x-form.input name="lastname" bind="`passengers[${index}][lastname]`"
-                        :label="__('messages.booking.lastname')" :placeholder="__('messages.booking.lastname_placeholder')"
-                        :rules="['max' => 100]" :required="true" x-model="passenger.lastname" />
-
-                    <x-form.input name="birth_date" bind="`passengers[${index}][birth_date]`" type="date"
-                        :label="__('messages.booking.birth_date')" :rules="['before_today' => true]" :required="true"
-                        max="{{ now()->subDay()->toDateString() }}" x-model="passenger.birth_date" />
-
-                    <x-form.select name="gender" bind="`passengers[${index}][gender]`"
-                        :label="__('messages.booking.gender')" :placeholder="__('messages.booking.gender_placeholder')"
-                        :rules="['in' => array_column(collect($genders)->all(), 'value')]" :required="true"
-                        x-model="passenger.gender">
-                        @foreach ($genders as $gender)
-                            <option value="{{ $gender['value'] }}">{{ $gender['label'] }}</option>
-                        @endforeach
-                    </x-form.select>
-
-                    <x-form.input name="id_number" bind="`passengers[${index}][id_number]`"
-                        :label="__('messages.booking.id_number')" :placeholder="__('messages.booking.id_number_placeholder')"
-                        :rules="['max' => 50]" :required="true" x-model="passenger.id_number" />
-
-                    <x-form.input name="phone" bind="`passengers[${index}][phone]`" type="tel"
-                        :label="__('messages.booking.phone')" :placeholder="__('messages.booking.phone_placeholder')"
-                        :rules="['phone_format' => true, 'min' => 7, 'max' => 16]" x-model="passenger.phone" />
-
-                    <div class="space-y-1.5 md:col-span-2">
-                        <span class="label">{{ __('messages.booking.selected_seat') }} <span class="text-red-600">*</span></span>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span x-show="passenger.seat_id" x-text="findSeat(passenger.seat_id)?.code"
-                                class="rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-900"></span>
-                            <span x-show="!passenger.seat_id" class="text-sm text-muted">{{ __('messages.booking.no_seat_selected') }}</span>
-                        </div>
-                        <x-form.input name="seat_id" bind="`passengers[${index}][seat_id]`" type="hidden"
-                            :rules="['distinct' => true]" :required="true" x-model="passenger.seat_id" />
+            </div>
+        </div>
+    </template>
+</section>
+<section class="space-y-4 border-t border-line pt-6">
+    <div>
+        <h2 class="section-title">{{ __('messages.booking.seat_selection') }}</h2>
+        <p class="text-help">{{ __('messages.booking.seat_selection_description') }}</p>
+    </div>
+    <div x-show="!trip" class="rounded-lg border border-dashed border-line-strong p-8 text-center text-sm text-muted">
+        {{ __('messages.booking.select_trip_first') }}</div>
+    <div x-show="trip" x-cloak class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div class="min-w-0 rounded-xl border border-line bg-surface-muted p-5">
+            <div class="mb-6 text-center"><span
+                    class="rounded-full bg-gray-200 px-8 py-2 text-xs font-semibold uppercase tracking-wider text-gray-600">{{ __('messages.booking.front_of_bus') }}</span>
+            </div>
+            <div class="mb-5 flex flex-wrap justify-center gap-2">
+                <button type="button" @click="activeDeck='lower'"
+                    :class="activeDeck === 'lower' ? 'border-blue-950 bg-blue-950 text-white' :
+                        'border-line bg-white text-body hover:bg-gray-50'"
+                    class="rounded-lg border px-4 py-2 text-sm font-medium">{{ __('messages.booking.lower_deck') }}</button>
+                <button type="button" x-show="seats.some(s => s.deck==='upper')" @click="activeDeck='upper'"
+                    :class="activeDeck === 'upper' ? 'border-blue-950 bg-blue-950 text-white' :
+                        'border-line bg-white text-body hover:bg-gray-50'"
+                    class="rounded-lg border px-4 py-2 text-sm font-medium">{{ __('messages.booking.upper_deck') }}</button>
+            </div>
+            <div class="overflow-x-auto">
+                <div class="mx-auto w-fit">
+                    <div class="grid gap-2"
+                        :style="`grid-template-columns: repeat(${Math.max(1, ...seats.filter(s => s.deck===activeDeck).map(s => Number(s.column)))}, 48px)`">
+                        <template
+                            x-for="seat in seats.filter(s => s.deck===activeDeck).sort((a,b)=>a.row-b.row || a.column-b.column)"
+                            :key="seat.id">
+                            <button type="button" @click="selectSeat(seat)"
+                                :disabled="seatTaken(seat) || seatSelectedByAnotherPassenger(seat)"
+                                :style="`grid-row:${seat.row};grid-column:${seat.column}`" :class="getSeatClass(seat)"
+                                class="flex h-12 w-12 flex-col items-center justify-center rounded-lg border text-xs font-semibold transition"><span
+                                    x-text="seat.code"></span></button>
+                        </template>
                     </div>
                 </div>
             </div>
-        </template>
-    </section>
-    <section class="space-y-4 border-t border-line pt-6">
-        <div><h2 class="section-title">{{ __('messages.booking.seat_selection') }}</h2><p class="text-help">{{ __('messages.booking.seat_selection_description') }}</p></div>
-        <div x-show="!trip" class="rounded-lg border border-dashed border-line-strong p-8 text-center text-sm text-muted">{{ __('messages.booking.select_trip_first') }}</div>
-        <div x-show="trip" x-cloak class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
-            <div class="min-w-0 rounded-xl border border-line bg-surface-muted p-5">
-                <div class="mb-6 text-center"><span class="rounded-full bg-gray-200 px-8 py-2 text-xs font-semibold uppercase tracking-wider text-gray-600">{{ __('messages.booking.front_of_bus') }}</span></div>
-                <div class="mb-5 flex flex-wrap justify-center gap-2">
-                    <button type="button" @click="activeDeck='lower'" :class="activeDeck==='lower' ? 'border-blue-950 bg-blue-950 text-white' : 'border-line bg-white text-body hover:bg-gray-50'" class="rounded-lg border px-4 py-2 text-sm font-medium">{{ __('messages.booking.lower_deck') }}</button>
-                    <button type="button" x-show="seats.some(s => s.deck==='upper')" @click="activeDeck='upper'" :class="activeDeck==='upper' ? 'border-blue-950 bg-blue-950 text-white' : 'border-line bg-white text-body hover:bg-gray-50'" class="rounded-lg border px-4 py-2 text-sm font-medium">{{ __('messages.booking.upper_deck') }}</button>
-                </div>
-                <div class="overflow-x-auto">
-                    <div class="mx-auto w-fit">
-                        <div class="grid gap-2" :style="`grid-template-columns: repeat(${Math.max(1, ...seats.filter(s => s.deck===activeDeck).map(s => Number(s.column)))}, 48px)`">
-                            <template x-for="seat in seats.filter(s => s.deck===activeDeck).sort((a,b)=>a.row-b.row || a.column-b.column)" :key="seat.id">
-                                <button type="button" @click="selectSeat(seat)" :disabled="seatTaken(seat) || seatSelectedByAnotherPassenger(seat)" :style="`grid-row:${seat.row};grid-column:${seat.column}`" :class="getSeatClass(seat)" class="flex h-12 w-12 flex-col items-center justify-center rounded-lg border text-xs font-semibold transition"><span x-text="seat.code"></span></button>
-                            </template>
-                        </div>
-                    </div>
-                </div>
-                <div class="mt-6 rounded-xl border border-line bg-white p-4">
-                    <h3 class="mb-3 text-sm font-semibold text-ink">{{ __('messages.booking.seat_legend') }}</h3>
-                    <div class="flex flex-wrap gap-x-5 gap-y-3 text-xs text-muted">
-                        <span class="flex items-center gap-2"><span class="h-4 w-4 rounded border border-gray-300 bg-white"></span>{{ __('messages.booking.available') }}</span>
-                        <span class="flex items-center gap-2"><span class="h-4 w-4 rounded border border-blue-950 bg-blue-950"></span>{{ __('messages.booking.selected') }}</span>
-                        <span class="flex items-center gap-2"><span class="h-4 w-4 rounded border border-gray-300 bg-gray-200"></span>{{ __('messages.booking.occupied') }}</span>
-                    </div>
+            <div class="mt-6 rounded-xl border border-line bg-white p-4">
+                <h3 class="mb-3 text-sm font-semibold text-ink">{{ __('messages.booking.seat_legend') }}</h3>
+                <div class="flex flex-wrap gap-x-5 gap-y-3 text-xs text-muted">
+                    <span class="flex items-center gap-2"><span
+                            class="h-4 w-4 rounded border border-gray-300 bg-white"></span>{{ __('messages.booking.available') }}</span>
+                    <span class="flex items-center gap-2"><span
+                            class="h-4 w-4 rounded border border-blue-950 bg-blue-950"></span>{{ __('messages.booking.selected') }}</span>
+                    <span class="flex items-center gap-2"><span
+                            class="h-4 w-4 rounded border border-gray-300 bg-gray-200"></span>{{ __('messages.booking.occupied') }}</span>
                 </div>
             </div>
-            <div class="space-y-3"><div class="rounded-xl border border-line p-4"><h3 class="mb-1 text-sm font-semibold text-ink">{{ __('messages.booking.selected_seats') }}</h3><p class="mb-3 text-xs text-muted" x-text="activePassengerIndex === null ? @js(__('messages.booking.no_passenger_assigning')) : @js(__('messages.booking.click_seat_to_assign'))"></p><template x-for="(passenger,index) in passengers" :key="index"><button type="button" @click="selectPassenger(index)" :class="activePassengerIndex === index ? 'border-blue-950 bg-blue-50' : 'border-transparent hover:bg-surface-muted'" class="flex w-full items-center justify-between rounded-lg border-b border-line px-2 py-3 text-left text-sm last:border-0"><span><span x-text="`${index+1}. ${passenger.firstname || @js(__('messages.booking.passenger'))}`"></span><span x-show="activePassengerIndex === index" class="ml-2 text-xs font-semibold text-blue-900">{{ __('messages.booking.assigning_seat') }}</span></span><span class="font-semibold" x-text="findSeat(passenger.seat_id)?.code ?? '-'"></span></button></template><button type="button" x-show="activePassengerIndex !== null" @click="cancelSeatAssignment()" class="mt-2 text-xs font-medium text-muted underline">{{ __('messages.booking.cancel_seat_assignment') }}</button></div><div class="rounded-xl border border-line p-4"><p class="text-sm text-muted">{{ __('messages.booking.total_estimate') }}</p><p class="mt-1 text-xl font-semibold text-ink" x-text="new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(total)"></p><p class="mt-1 text-xs text-muted">{{ __('messages.booking.final_price_note') }}</p></div></div>
         </div>
-    </section>
+        <div class="space-y-3">
+            <div class="rounded-xl border border-line p-4">
+                <h3 class="mb-1 text-sm font-semibold text-ink">{{ __('messages.booking.selected_seats') }}</h3>
+                <p class="mb-3 text-xs text-muted"
+                    x-text="activePassengerIndex === null ? @js(__('messages.booking.no_passenger_assigning')) : @js(__('messages.booking.click_seat_to_assign'))">
+                </p><template x-for="(passenger,index) in passengers" :key="index"><button type="button"
+                        @click="selectPassenger(index)"
+                        :class="activePassengerIndex === index ? 'border-blue-950 bg-blue-50' :
+                            'border-transparent hover:bg-surface-muted'"
+                        class="flex w-full items-center justify-between rounded-lg border-b border-line px-2 py-3 text-left text-sm last:border-0"><span><span
+                                x-text="`${index+1}. ${passenger.firstname || @js(__('messages.booking.passenger'))}`"></span><span
+                                x-show="activePassengerIndex === index"
+                                class="ml-2 text-xs font-semibold text-blue-900">{{ __('messages.booking.assigning_seat') }}</span></span><span
+                            class="font-semibold"
+                            x-text="findSeat(passenger.seat_id)?.code ?? '-'"></span></button></template><button
+                    type="button" x-show="activePassengerIndex !== null" @click="cancelSeatAssignment()"
+                    class="mt-2 text-xs font-medium text-muted underline">{{ __('messages.booking.cancel_seat_assignment') }}</button>
+            </div>
+            <div class="rounded-xl border border-line p-4">
+                <p class="text-sm text-muted">{{ __('messages.booking.total_estimate') }}</p>
+                <p class="mt-1 text-xl font-semibold text-ink"
+                    x-text="new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(total)">
+                </p>
+                <p class="mt-1 text-xs text-muted">{{ __('messages.booking.final_price_note') }}</p>
+            </div>
+        </div>
+    </div>
+</section>
 </div>

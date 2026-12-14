@@ -58,7 +58,6 @@ class TripSeeder extends Seeder
                 "Bus urutan ke-{$busIndex} tidak ada. Jumlah bus di database: {$buses->count()}"
             );
 
-        // Kode dibuat dari id, sama seperti CreateTripService.
         $trip = Trip::firstOrCreate(
             ['route_id' => $route->id, 'bus_id' => $bus->id, 'departure_at' => $departure],
             [

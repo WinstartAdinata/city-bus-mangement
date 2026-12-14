@@ -10,7 +10,8 @@
 
                 <x-form.input name="price" :label="__('messages.seat.price')" type="number" :placeholder="__('messages.seat.price_placeholder')" :rules="['required' => true, 'integer' => true, 'min_value' => 0, 'max_value' => 2147483647]" />
 
-                <x-form.input name="child_discount_percent" :label="__('messages.seat.child_discount')" type="number" :placeholder="__('messages.seat.child_discount_placeholder')" :rules="['required' => true, 'integer' => true, 'min_value' => 0, 'max_value' => 100]" />
+                <x-form.input name="child_discount_percent" :label="__('messages.seat.child_discount')" type="number" :placeholder="__('messages.seat.child_discount_placeholder')"
+                    :rules="['required' => true, 'integer' => true, 'min_value' => 0, 'max_value' => 100]" />
             </div>
         </x-form.layout>
     </div>

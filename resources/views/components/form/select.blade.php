@@ -6,7 +6,7 @@
     'rules' => [],
     'required' => false,
     'disabled' => false,
-    'placeholder' => null, // false = tanpa opsi kosong
+    'placeholder' => null,
     'lowerCapacityField' => null,
     'upperCapacityField' => null,
     'optionValue' => 'id',

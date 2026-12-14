@@ -18,44 +18,44 @@
                     seatLayoutError: '',
                     seatsLabel: @js(__('messages.fleet.seats')),
                     notAvailableLabel: @js(__('messages.fleet.not_available')),
-
+                
                     selectedBusTypeId: @js(old('bus_type_id', '')),
                     busTypesData: @js($busTypes),
-
+                
                     get selectedBusType() {
                         return this.busTypesData.find(
                             busType => busType.id == this.selectedBusTypeId
                         );
                     },
-
+                
                     get lowerCapacity() {
                         return this.selectedBusType?.max_seat_lower ?? '';
                     },
-
+                
                     get upperCapacity() {
                         return this.selectedBusType?.max_seat_upper ?? 0;
                     },
-
+                
                     get hasSelectedBusType() {
                         return this.selectedBusTypeId !== '';
                     },
-
+                
                     init() {
                         this.$nextTick(() => {
                             this.dispatchBusTypeChanged();
                         });
                     },
-
+                
                     dispatchBusTypeChanged() {
                         this.$dispatch('bus-type-changed', {
                             lowerCapacity: Number(this.lowerCapacity || 0),
                             upperCapacity: Number(this.upperCapacity || 0),
                         });
                     },
-
+                
                     handleBusTypeChange(event) {
                         if (event.target.name !== 'bus_type_id') return;
-
+                
                         this.selectedBusTypeId = event.target.value;
                         this.dispatchBusTypeChanged();
                     },

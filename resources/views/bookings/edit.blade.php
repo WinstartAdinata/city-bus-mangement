@@ -5,8 +5,8 @@
 
     <div class="card p-6">
         <x-form.layout :action="route('bookings.update', $booking)" method="PUT" :cancel-url="route('bookings.index')" :submit-label="__('messages.booking.save_button')">
-            <x-booking-form :trips="$trips" :payment-methods="$paymentMethods" :genders="$genders"
-                :initial-passengers="$initialPassengers" :booking-statuses="$bookingStatuses" :booking="$booking" />
+            <x-booking-form :trips="$trips" :payment-methods="$paymentMethods" :genders="$genders" :initial-passengers="$initialPassengers" :booking-statuses="$bookingStatuses"
+                :booking="$booking" />
         </x-form.layout>
     </div>
 @endsection

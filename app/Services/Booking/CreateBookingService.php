@@ -62,7 +62,6 @@ class CreateBookingService
         });
     }
 
-    /** Kursi yang dipilih harus unik dan milik bus pada trip. */
     public function resolveSeats(Trip $trip, array $passengers): Collection
     {
         $seatIds = collect($passengers)
@@ -91,7 +90,6 @@ class CreateBookingService
         return $seats;
     }
 
-    /** Kursi milik booking yang dibatalkan dianggap kosong kembali. */
     public function ensureSeatsAvailable(Trip $trip, Collection $seats, ?int $ignoreBookingId = null): void
     {
         $taken = DB::table('booking_passengers')

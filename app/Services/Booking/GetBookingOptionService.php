@@ -16,7 +16,6 @@ class GetBookingOptionService
     {
         $trips = Trip::query()
             ->with(['route', 'bus.seats.seatClass', 'bookingPassengers' => fn($query) => $query->whereHas('booking', fn($bookingQuery) => $bookingQuery->where('status', '!=', BookingStatus::Cancelled->value))])
-            // Saat edit, trip milik booking tetap tampil walau sudah berangkat.
             ->where(fn($query) => $query->where('departure_at', '>', now())
                 ->when($booking, fn($query) => $query->orWhere('id', $booking->trip_id)))
             ->orderBy('departure_at')
@@ -42,7 +41,6 @@ class GetBookingOptionService
                         'column' => $seat->column_number,
                         'deck' => $seat->deck->value,
                         'class' => $seat->seatClass->name,
-                        // Rumus yang sama dengan saat disimpan.
                         'adultPrice' => PriceCalculator::price($trip->route, $seat, 'adult'),
                         'childPrice' => PriceCalculator::price($trip->route, $seat, 'child'),
                         'taken' => in_array((string) $seat->id, $takenIds, true),
@@ -72,10 +70,17 @@ class GetBookingOptionService
                 'id_number' => $passenger->id_number,
                 'gender' => $passenger->gender->value,
                 'seat_id' => (string) $passenger->seat_id,
-            ])->values()->all() ?? [[
-                'firstname' => '', 'lastname' => '', 'birth_date' => '', 'phone' => '',
-                'id_number' => '', 'gender' => '', 'seat_id' => '',
-            ]],
+            ])->values()->all() ?? [
+                [
+                    'firstname' => '',
+                    'lastname' => '',
+                    'birth_date' => '',
+                    'phone' => '',
+                    'id_number' => '',
+                    'gender' => '',
+                    'seat_id' => '',
+                ]
+            ],
         ];
     }
 }

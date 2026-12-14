@@ -10,13 +10,12 @@
 
                 <x-form.select name="destination_city_id" :label="__('messages.route.destination')" :options="$cities" :rules="['required' => true, 'different' => 'origin_city_id']" />
 
-                <x-form.input name="distance_km" :label="__('messages.route.distance')" type="number" :placeholder="__('messages.route.distance')"
-                    :rules="[
-                        'required' => true,
-                        'integer' => true,
-                        'min_value' => 1,
-                        'max_value' => 2147483647,
-                    ]" />
+                <x-form.input name="distance_km" :label="__('messages.route.distance')" type="number" :placeholder="__('messages.route.distance')" :rules="[
+                    'required' => true,
+                    'integer' => true,
+                    'min_value' => 1,
+                    'max_value' => 2147483647,
+                ]" />
             </div>
         </x-form.layout>
     </div>

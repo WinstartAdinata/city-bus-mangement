@@ -10,20 +10,16 @@
         </x-slot:actions>
 
         <x-slot:filters>
-            <x-form.layout :action="route('reports.index')" method="GET"
-                form-class="grid grid-cols-1 gap-4 md:grid-cols-3 xl:grid-cols-5">
+            <x-form.layout :action="route('reports.index')" method="GET" form-class="grid grid-cols-1 gap-4 md:grid-cols-3 xl:grid-cols-5">
 
-                <x-form.select name="bus_id" :label="__('messages.report.bus')" :value="request('bus_id')"
-                    :placeholder="__('messages.report.all_buses')" :options="$buses->map(
-                        fn($bus) => (object) ['id' => $bus->id, 'name' => $bus->name . ' (' . $bus->bus_code . ')'],
-                    )" />
+                <x-form.select name="bus_id" :label="__('messages.report.bus')" :value="request('bus_id')" :placeholder="__('messages.report.all_buses')" :options="$buses->map(
+                    fn($bus) => (object) ['id' => $bus->id, 'name' => $bus->name . ' (' . $bus->bus_code . ')'],
+                )" />
 
                 <x-form.input name="departure_from" type="date" :label="__('messages.report.departure_from')" :value="request('departure_from')" />
-                <x-form.input name="departure_to" type="date" :label="__('messages.report.departure_to')" :value="request('departure_to')"
-                    :rules="['after_or_equal' => 'departure_from']" />
+                <x-form.input name="departure_to" type="date" :label="__('messages.report.departure_to')" :value="request('departure_to')" :rules="['after_or_equal' => 'departure_from']" />
                 <x-form.input name="arrival_from" type="date" :label="__('messages.report.arrival_from')" :value="request('arrival_from')" />
-                <x-form.input name="arrival_to" type="date" :label="__('messages.report.arrival_to')" :value="request('arrival_to')"
-                    :rules="['after_or_equal' => 'arrival_from']" />
+                <x-form.input name="arrival_to" type="date" :label="__('messages.report.arrival_to')" :value="request('arrival_to')" :rules="['after_or_equal' => 'arrival_from']" />
 
                 <x-slot:actions>
                     <div class="flex flex-wrap items-center gap-2 md:col-span-3 xl:col-span-5">

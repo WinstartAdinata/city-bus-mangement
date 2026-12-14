@@ -23,8 +23,7 @@
 
     <textarea id="{{ $name }}" name="{{ $name }}" rows="{{ $rows }}" placeholder="{{ $placeholder }}"
         @disabled($disabled) @if ($rules) data-rules="{{ json_encode($rules) }}" @endif
-        {{ $attributes->merge(['class' => 'input']) }}
-        :class="errors['{{ $name }}'] ? 'input-error' : ''">{{ old($name, $value) }}</textarea>
+        {{ $attributes->merge(['class' => 'input']) }} :class="errors['{{ $name }}'] ? 'input-error' : ''">{{ old($name, $value) }}</textarea>
 
     <x-form.error :name="$name" />
 </div>

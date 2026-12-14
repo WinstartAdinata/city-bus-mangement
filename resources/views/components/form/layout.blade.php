@@ -29,7 +29,6 @@
 
     {{ $slot }}
 
-    {{-- Slot "actions" mengganti tombol bawaan --}}
     @isset($actions)
         {{ $actions }}
     @else

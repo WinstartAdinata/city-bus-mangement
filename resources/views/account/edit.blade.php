@@ -9,7 +9,8 @@
                 <x-form.input name="firstname" :label="__('messages.account.first_name')" :value="$account->firstname" :rules="['required' => true, 'max' => 25]" />
                 <x-form.input name="lastname" :label="__('messages.account.last_name')" :value="$account->lastname" :rules="['required' => true, 'max' => 25]" />
 
-                <x-form.input name="username" :label="__('messages.account.username')" :value="$account->username" :rules="['required' => true, 'max' => 25] + (preg_match('/^[\pL\pM\pN_-]+$/u', $account->username) ? ['alpha_dash' => true] : [])" />
+                <x-form.input name="username" :label="__('messages.account.username')" :value="$account->username" :rules="['required' => true, 'max' => 25] +
+                    (preg_match('/^[\pL\pM\pN_-]+$/u', $account->username) ? ['alpha_dash' => true] : [])" />
                 <x-form.input name="email" :label="__('messages.account.email')" type="email" :value="$account->email" :rules="['required' => true, 'email' => true, 'max' => 255]" />
 
                 <x-form.input name="phone" :label="__('messages.account.phone')" :value="$account->phone" type="tel" :rules="['required' => true, 'phone_format' => true, 'min' => 7, 'max' => 16]" />

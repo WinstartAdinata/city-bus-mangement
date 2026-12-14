@@ -27,7 +27,6 @@ class UpdateTripRequest extends BaseRequest
         ];
     }
 
-    /** Kolom duration bertipe smallint (maks. 32767 menit). */
     private function maxDuration(): Closure
     {
         return function (string $attribute, mixed $value, Closure $fail): void {

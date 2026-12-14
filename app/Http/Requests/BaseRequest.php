@@ -28,10 +28,6 @@ abstract class BaseRequest extends FormRequest
         return [...$messages, ...$this->sizeMessages()];
     }
 
-    /**
-     * "min"/"max" bawaan berbicara soal jumlah karakter,
-     * jadi field angka dan array butuh pesan sendiri.
-     */
     private function sizeMessages(): array
     {
         $messages = [];

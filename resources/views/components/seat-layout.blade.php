@@ -92,11 +92,11 @@
 
     {{-- Grid Dimensions --}}
     <div class="grid grid-cols-2 gap-4 sm:max-w-md">
-        <x-form.input name="seat_grid_rows" :label="__('messages.seat_layout.rows')" type="number" min="1"
-            :submit="false" x-model.number="rows" @input="updateDimensions()" />
+        <x-form.input name="seat_grid_rows" :label="__('messages.seat_layout.rows')" type="number" min="1" :submit="false"
+            x-model.number="rows" @input="updateDimensions()" />
 
-        <x-form.input name="seat_grid_columns" :label="__('messages.seat_layout.columns')" type="number" min="1"
-            :submit="false" x-model.number="columns" @input="updateDimensions()" />
+        <x-form.input name="seat_grid_columns" :label="__('messages.seat_layout.columns')" type="number" min="1" :submit="false"
+            x-model.number="columns" @input="updateDimensions()" />
     </div>
 
     {{-- Seat Layout and Configuration --}}
@@ -175,8 +175,8 @@
                 </div>
 
                 <div class="space-y-4">
-                    <x-form.select name="seat_type" :label="__('messages.seat_layout.seat_type')" :submit="false"
-                        x-model="selectedSeatClassId" @change="updateSeatClass()">
+                    <x-form.select name="seat_type" :label="__('messages.seat_layout.seat_type')" :submit="false" x-model="selectedSeatClassId"
+                        @change="updateSeatClass()">
                         <template x-for="seatClass in seatClasses" :key="seatClass.id">
                             <option :value="seatClass.id" x-text="seatClass.name"></option>
                         </template>

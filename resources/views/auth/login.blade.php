@@ -16,8 +16,8 @@
         </p>
 
         {{-- Login Form --}}
-        <x-form.layout :action="route('login.process')" :show-cancel="false" actions-class=""
-            submit-class="btn btn-primary w-full py-3" :submit-label="__('messages.auth.button')">
+        <x-form.layout :action="route('login.process')" :show-cancel="false" actions-class="" submit-class="btn btn-primary w-full py-3"
+            :submit-label="__('messages.auth.button')">
 
             {{-- Email --}}
             <x-form.input name="email" :label="__('messages.auth.email')" type="email" :placeholder="__('messages.auth.email_placeholder')" :rules="['required' => true, 'email' => true, 'max' => 255]"

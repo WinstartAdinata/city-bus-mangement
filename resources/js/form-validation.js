@@ -1,13 +1,7 @@
-// Rule di sini harus selalu sejalan dengan FormRequest Laravel.
-// unique, exists, dan current_password hanya bisa dicek di server.
-
-// Laravel (TrimStrings) tidak men-trim field ini, jadi Alpine juga tidak.
 const UNTRIMMED = ["password", "password_confirmation", "current_password"];
 
-// Rule yang membandingkan dengan field lain.
 const RELATED_RULES = ["confirmed", "different", "after", "after_or_equal"];
 
-// "passengers.0.firstname" (Laravel) -> "passengers[0][firstname]" (name input)
 const toInputName = (key) =>
     key
         .split(".")
@@ -57,12 +51,10 @@ export default function formValidation(messages = {}, serverErrors = {}) {
                 : input.value.trim();
             const other = (name) => this.findField(input, name)?.value ?? "";
 
-            // Browser mengosongkan value jika isi number/date tidak lengkap.
             if (input.validity?.badInput) {
                 return this.message(input.type === "number" ? "numeric" : "date");
             }
 
-            // Konfirmasi tetap dicek walau kosong (sama seperti "confirmed").
             if (rules.confirmed) {
                 if (rules.required && value === "") return this.message("required");
 
@@ -121,7 +113,6 @@ export default function formValidation(messages = {}, serverErrors = {}) {
                 return this.message("max_duration");
 
             if (rules.distinct) {
-                // passengers[0][seat_id] dibandingkan dengan passengers[n][seat_id]
                 const pattern = (name) => name.replace(/\[\d+\]/g, "[]");
                 const duplicated = [...input.form.elements].some(
                     (field) =>
@@ -154,7 +145,6 @@ export default function formValidation(messages = {}, serverErrors = {}) {
 
         submit(event) {
             const form = event.target;
-            // Komponen lain (seat layout, booking) bisa membatalkan lewat event ini.
             const state = { valid: true };
             const fieldsValid = this.validateForm(form);
 
@@ -171,7 +161,6 @@ export default function formValidation(messages = {}, serverErrors = {}) {
             );
         },
 
-        // Saat mengetik: perbarui hanya field yang sedang menampilkan error.
         onInput({ target }) {
             if (target.name && this.errors[target.name]) {
                 this.validateField(target);
@@ -183,7 +172,6 @@ export default function formValidation(messages = {}, serverErrors = {}) {
 
             this.validateField(target);
 
-            // Validasi ulang field yang bergantung pada field ini.
             target.form?.querySelectorAll("[data-rules]").forEach((input) => {
                 const rules = this.getRules(input);
                 const depends = RELATED_RULES.some(

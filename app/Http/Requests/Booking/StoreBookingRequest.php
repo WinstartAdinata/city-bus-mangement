@@ -48,7 +48,6 @@ class StoreBookingRequest extends BaseRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator) {
-            // Hanya jalan bila format dasar valid, agar Carbon::parse tidak error.
             if ($validator->errors()->isNotEmpty()) {
                 return;
             }

@@ -12,7 +12,6 @@ class UpdateTripService
 {
     public function execute(Trip $trip, array $data): Trip
     {
-        // Kursi penumpang milik bus lama, jadi bus tidak boleh diganti.
         if ((int) $data['bus_id'] !== (int) $trip->bus_id && $trip->bookings()->exists()) {
             throw ValidationException::withMessages([
                 'bus_id' => __('messages.trip.bus_locked'),
