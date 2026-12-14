@@ -10,7 +10,7 @@ use Illuminate\Validation\ValidationException;
 
 class UpdateTripService
 {
-    public function execute(Trip $trip, array $data): Trip
+    public function execute(Trip $trip, $data): Trip
     {
         if ((int) $data['bus_id'] !== (int) $trip->bus_id && $trip->bookings()->exists()) {
             throw ValidationException::withMessages([

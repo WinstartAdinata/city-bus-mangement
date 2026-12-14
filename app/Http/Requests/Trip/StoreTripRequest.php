@@ -27,13 +27,13 @@ class StoreTripRequest extends BaseRequest
         ];
     }
 
-    /** Kolom duration bertipe smallint (maks. 32767 menit). */
     private function maxDuration(): Closure
     {
         return function (string $attribute, mixed $value, Closure $fail): void {
             $departure = strtotime((string) $this->input('departure_at'));
+            $arrival = strtotime((string) $value);
 
-            if ($departure && (strtotime((string) $value) - $departure) / 60 > 32767) {
+            if ($departure && $arrival && ($arrival - $departure) / 60 > 720) {
                 $fail(__('messages.validation.max_duration'));
             }
         };

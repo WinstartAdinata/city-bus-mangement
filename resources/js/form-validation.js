@@ -161,28 +161,28 @@ export default function formValidation(messages = {}, serverErrors = {}) {
             );
         },
 
-        onInput({ target }) {
-            if (target.name && this.errors[target.name]) {
-                this.validateField(target);
-            }
-        },
+        // onInput({ target }) {
+        //     if (target.name && this.errors[target.name]) {
+        //         this.validateField(target);
+        //     }
+        // },
 
-        onChange({ target }) {
-            if (!target.name) return;
+        // onChange({ target }) {
+        //     if (!target.name) return;
 
-            this.validateField(target);
+        //     this.validateField(target);
 
-            target.form?.querySelectorAll("[data-rules]").forEach((input) => {
-                const rules = this.getRules(input);
-                const depends = RELATED_RULES.some(
-                    (rule) => rules[rule] === target.name,
-                );
+        //     target.form?.querySelectorAll("[data-rules]").forEach((input) => {
+        //         const rules = this.getRules(input);
+        //         const depends = RELATED_RULES.some(
+        //             (rule) => rules[rule] === target.name,
+        //         );
 
-                if (depends && (input.value || this.errors[input.name])) {
-                    this.validateField(input);
-                }
-            });
-        },
+        //         if (depends && (input.value || this.errors[input.name])) {
+        //             this.validateField(input);
+        //         }
+        //     });
+        // },
 
         clearField(name) {
             this.errors[name] = "";
