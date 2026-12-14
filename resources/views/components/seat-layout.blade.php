@@ -129,7 +129,7 @@
                                 }"
                                 class="flex h-12 w-12 flex-col items-center justify-center rounded-lg border text-xs font-semibold transition">
                                 <span
-                                    x-text="getSeat(cell.row, cell.column)?.seat_code ?? `${cell.row}-${cell.column}`"></span>
+                                    x-text="getSeat(cell.row, cell.column)?.seat_code ?? `${activeDeck == 'lower' ? 'L' : 'U'}-R${cell.row}C${cell.column}`"></span>
                             </button>
                         </template>
                     </div>
