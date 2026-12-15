@@ -60,7 +60,7 @@ class BookingController extends Controller
     {
         $booking = $service->execute($booking);
         return Pdf::loadView('bookings.invoice', ['booking' => $booking, 'printedAt' => now()])
-            ->setPaper('a4', 'portrait')
+            ->setPaper('a5', 'portrait')
             ->stream($booking->book_code . '-invoice.pdf');
     }
 
@@ -69,7 +69,7 @@ class BookingController extends Controller
         $booking = $service->execute($booking);
 
         return Pdf::loadView('bookings.ticket', ['booking' => $booking, 'printedAt' => now()])
-            ->setPaper('a4', 'portrait')
+            ->setPaper('a5', 'portrait')
             ->stream($booking->book_code . '-tickets.pdf');
     }
 }
