@@ -5,6 +5,7 @@ namespace App\Services\Fleet;
 use App\Models\Bus;
 use App\Models\BusType;
 use App\Services\Utilities\CodeGenerator;
+use App\Services\Utilities\PlateNumber;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -49,7 +50,7 @@ class CreateFleetService
                 'bus_code' => CodeGenerator::temporary(),
                 'name' => $data['name'],
                 'brand' => $data['brand'],
-                'plate_number' => $data['plate_number'],
+                'plate_number' => PlateNumber::validated($data['plate_number']),
                 'color' => $data['color'],
                 'bus_type_id' => $data['bus_type_id'],
             ]);

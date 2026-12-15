@@ -6,10 +6,19 @@ use App\Enums\BusBrand;
 use App\Enums\BusColor;
 use App\Enums\SeatDeck;
 use App\Http\Requests\BaseRequest;
+use App\Rules\IndonesianPlateNumber;
+use App\Services\Utilities\PlateNumber;
 use Illuminate\Validation\Rule;
 
 class StoreFleetRequest extends BaseRequest
 {
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('plate_number'))) {
+            $this->merge(['plate_number' => PlateNumber::normalize($this->input('plate_number'))]);
+        }
+    }
+
     public function rules(): array
     {
         return [
@@ -19,7 +28,8 @@ class StoreFleetRequest extends BaseRequest
             'plate_number' => [
                 'required',
                 'string',
-                'max:25',
+                'max:11',
+                new IndonesianPlateNumber,
                 Rule::unique('buses', 'plate_number'),
             ],
             'bus_type_id' => ['required', 'integer', Rule::exists('bus_types', 'id')],

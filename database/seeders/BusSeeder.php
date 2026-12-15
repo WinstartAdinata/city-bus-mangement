@@ -10,6 +10,7 @@ use App\Models\BusType;
 use App\Models\Seat;
 use App\Models\SeatClass;
 use App\Services\Utilities\CodeGenerator;
+use App\Services\Utilities\PlateNumber;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 
@@ -61,8 +62,10 @@ class BusSeeder extends Seeder
                 );
             }
 
+            $plateNumber = PlateNumber::validated($data['plate_number']);
+
             $bus = Bus::firstOrNew([
-                'plate_number' => $data['plate_number'],
+                'plate_number' => $plateNumber,
             ]);
 
             $isNew = !$bus->exists;

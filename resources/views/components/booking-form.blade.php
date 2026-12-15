@@ -28,7 +28,6 @@
                     }, 0);
                 },
 
-                // Umur dihitung pada tanggal keberangkatan, sama dengan server (dewasa >= 17).
                 isChild(passenger) {
                     if (!passenger.birth_date || !this.trip) return false;
 
@@ -177,13 +176,12 @@
                         x-text="index + 1"></span></h3>
                 <div class="flex items-center gap-3">
                     <button type="button" @click="selectPassenger(index)"
-                        :class="activePassengerIndex === index ? 'text-blue-950 font-bold' : 'text-blue-800 font-medium'"
-                        class="text-sm">
+                        :class="activePassengerIndex === index ? 'btn-primary' : 'btn-soft'" class="btn btn-sm">
                         <span
                             x-text="activePassengerIndex === index ? @js(__('messages.booking.stop_assigning_seat')) : @js(__('messages.booking.choose_seat_for_passenger'))"></span>
                     </button>
                     <button type="button" x-show="passengers.length > 1" @click="removePassenger(index)"
-                        class="text-sm font-medium text-red-600">{{ __('messages.booking.remove') }}</button>
+                        class="text-sm font-medium text-red-600 btn btn-sm btn-danger">{{ __('messages.booking.remove') }}</button>
                 </div>
             </div>
 
@@ -293,7 +291,7 @@
                             class="font-semibold"
                             x-text="findSeat(passenger.seat_id)?.code ?? '-'"></span></button></template><button
                     type="button" x-show="activePassengerIndex !== null" @click="cancelSeatAssignment()"
-                    class="mt-2 text-xs font-medium text-muted underline">{{ __('messages.booking.cancel_seat_assignment') }}</button>
+                    class="btn btn-sm btn-secondary mt-3 w-full">{{ __('messages.booking.cancel_seat_assignment') }}</button>
             </div>
             <div class="rounded-xl border border-line p-4">
                 <p class="text-sm text-muted">{{ __('messages.booking.total_estimate') }}</p>

@@ -11,7 +11,7 @@ use Carbon\Carbon;
 
 class CreateTripService
 {
-    public function execute($data): Trip
+    public function execute(array $data): Trip
     {
         return DB::transaction(function () use ($data) {
             $route = BusRoute::with(['origin', 'destination'])

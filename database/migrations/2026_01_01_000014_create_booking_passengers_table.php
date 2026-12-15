@@ -29,8 +29,7 @@ return new class extends Migration {
             $table->unsignedInteger('passenger_price');
 
             $table->timestamps();
-
-            $table->unique(['trip_id', 'seat_id']);
+            $table->index(['trip_id', 'seat_id']);
         });
     }
 

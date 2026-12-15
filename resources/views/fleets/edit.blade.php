@@ -95,7 +95,11 @@
                                 option-value="name" :required="true" />
 
                             <x-form.input name="plate_number" :label="__('messages.fleet.plate_number')" :value="$fleet->plate_number" :placeholder="__('messages.fleet.plate_number_placeholder')"
-                                :rules="['required' => true, 'max' => 25]" />
+                                :rules="[
+                                    'required' => true,
+                                    'plate_number' => \App\Services\Utilities\PlateNumber::AREA_CODES,
+                                    'max' => 11,
+                                ]" class="uppercase placeholder:normal-case" />
 
                             <x-form.select name="color" :label="__('messages.fleet.color')" :options="$colors" :value="$fleet->color"
                                 option-value="name" :required="true" />

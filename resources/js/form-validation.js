@@ -15,6 +15,15 @@ const today = () => {
     return now.toISOString().slice(0, 10);
 };
 
+const normalizePlate = (value) => {
+    const plate = value.trim().toUpperCase();
+    const parts = plate.match(
+        /^([A-Z]{1,2})\s*([1-9][0-9]{0,3})\s*([A-Z]{0,3})$/,
+    );
+
+    return parts ? parts.slice(1).filter(Boolean).join(" ") : plate;
+};
+
 export default function formValidation(messages = {}, serverErrors = {}) {
     return {
         messages,
@@ -46,17 +55,21 @@ export default function formValidation(messages = {}, serverErrors = {}) {
 
         check(input) {
             const rules = this.getRules(input);
-            const value = UNTRIMMED.includes(input.name)
+            let value = UNTRIMMED.includes(input.name)
                 ? input.value
                 : input.value.trim();
+            if (rules.plate_number) value = normalizePlate(value);
             const other = (name) => this.findField(input, name)?.value ?? "";
 
             if (input.validity?.badInput) {
-                return this.message(input.type === "number" ? "numeric" : "date");
+                return this.message(
+                    input.type === "number" ? "numeric" : "date",
+                );
             }
 
             if (rules.confirmed) {
-                if (rules.required && value === "") return this.message("required");
+                if (rules.required && value === "")
+                    return this.message("required");
 
                 return value === other(rules.confirmed)
                     ? ""
@@ -74,6 +87,14 @@ export default function formValidation(messages = {}, serverErrors = {}) {
                 return this.message("email");
             if (rules.alpha_dash && !/^[\p{L}\p{M}\p{N}_-]+$/u.test(value))
                 return this.message("alpha_dash");
+            if (rules.plate_number) {
+                const parts = value.match(
+                    /^([A-Z]{1,2}) [1-9][0-9]{0,3}( [A-Z]{1,3})?$/,
+                );
+
+                if (!parts || !rules.plate_number.includes(parts[1]))
+                    return this.message("plate_number");
+            }
             if (rules.phone_format && !/^[0-9]+$/.test(value))
                 return this.message("phone_format");
             if (rules.numeric && !/^-?\d+(\.\d+)?$/.test(value))
@@ -96,7 +117,11 @@ export default function formValidation(messages = {}, serverErrors = {}) {
                 return this.message("before_today");
             if (rules.after_now && new Date(value) <= new Date())
                 return this.message("after_now");
-            if (rules.after && other(rules.after) && value <= other(rules.after))
+            if (
+                rules.after &&
+                other(rules.after) &&
+                value <= other(rules.after)
+            )
                 return this.message("after");
             if (
                 rules.after_or_equal &&
@@ -128,6 +153,12 @@ export default function formValidation(messages = {}, serverErrors = {}) {
             return "";
         },
 
+        format(input) {
+            if (this.getRules(input).plate_number) {
+                input.value = normalizePlate(input.value);
+            }
+        },
+
         validateField(input) {
             if (!input.name || input.disabled) return true;
 
@@ -139,7 +170,11 @@ export default function formValidation(messages = {}, serverErrors = {}) {
 
         validateForm(form) {
             return [...form.querySelectorAll("[data-rules]")]
-                .map((input) => this.validateField(input))
+                .map((input) => {
+                    this.format(input);
+
+                    return this.validateField(input);
+                })
                 .every(Boolean);
         },
 
@@ -170,6 +205,7 @@ export default function formValidation(messages = {}, serverErrors = {}) {
         // onChange({ target }) {
         //     if (!target.name) return;
 
+        //     this.format(target);
         //     this.validateField(target);
 
         //     target.form?.querySelectorAll("[data-rules]").forEach((input) => {

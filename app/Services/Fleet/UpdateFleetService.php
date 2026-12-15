@@ -5,6 +5,7 @@ namespace App\Services\Fleet;
 use App\Models\Bus;
 use App\Models\BookingPassenger;
 use App\Models\BusType;
+use App\Services\Utilities\PlateNumber;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -42,7 +43,7 @@ class UpdateFleetService
             $bus->update([
                 'name' => $data['name'],
                 'brand' => $data['brand'],
-                'plate_number' => $data['plate_number'],
+                'plate_number' => PlateNumber::validated($data['plate_number']),
                 'color' => $data['color'],
                 'bus_type_id' => $data['bus_type_id'],
             ]);
@@ -76,6 +77,10 @@ class UpdateFleetService
                 $bus->seats()->whereIn('id', $removeIds)->delete();
             }
 
+            /*
+             * Temporarily move existing seats to avoid unique
+             * constraint conflicts when seats exchange positions.
+             */
             if (!empty($keepIds)) {
                 DB::table('seats')
                     ->where('bus_id', $bus->id)
@@ -86,6 +91,7 @@ class UpdateFleetService
                     ]);
             }
 
+            // Muat ulang setelah dipindah, supaya semua nilai asli ikut tersimpan lagi.
             $existingSeats = $bus->seats()->get()->keyBy('id');
 
             foreach ($seats as $seatData) {
