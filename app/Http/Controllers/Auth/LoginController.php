@@ -20,22 +20,19 @@ class LoginController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
+            $request->session()->forget('url.intended');
 
-            if (auth()->user()->role->name === 'admin') {
-                return redirect()
-                    ->intended(route('accounts.index'))
-                    ->with('success', __('messages.auth.login_success'));
-            }
+            $landing = Auth::user()->role->name === 'admin'
+                ? 'accounts.index'
+                : 'dashboard.index';
 
             return redirect()
-                ->intended(route('dashboard.index'))
+                ->route($landing)
                 ->with('success', __('messages.auth.login_success'));
         }
 
         return back()
-            ->withErrors([
-                'email' => __('messages.auth.failed'),
-            ])
+            ->withErrors(['email' => __('messages.auth.failed')])
             ->onlyInput('email');
     }
 
