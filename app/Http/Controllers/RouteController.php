@@ -57,11 +57,13 @@ class RouteController extends Controller
             ->with('success', __('messages.route.updated'));
     }
 
-    public function destroy(
-        BusRoute $route,
-        DeleteRouteService $service
-    ) {
-        $service->execute($route);
+    public function destroy(BusRoute $route, DeleteRouteService $service)
+    {
+        if (!$service->execute($route)) {
+            return redirect()
+                ->route('routes.index')
+                ->with('error', __('messages.route.delete_failed'));
+        }
 
         return redirect()
             ->route('routes.index')

@@ -169,6 +169,7 @@ return [
         'created' => 'The route has been created successfully.',
         'updated' => 'The route has been updated successfully.',
         'deleted' => 'The route has been deleted successfully.',
+        'delete_failed' => 'This route cannot be deleted because it is already used by a trip.',
     ],
 
     'payment_method' => [

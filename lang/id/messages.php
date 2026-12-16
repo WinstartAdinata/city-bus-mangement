@@ -169,6 +169,7 @@ return [
         'created' => 'Rute berhasil ditambahkan.',
         'updated' => 'Rute berhasil diperbarui.',
         'deleted' => 'Rute berhasil dihapus.',
+        'delete_failed' => 'Rute tidak dapat dihapus karena sudah digunakan pada trip.',
     ],
 
     'payment_method' => [
