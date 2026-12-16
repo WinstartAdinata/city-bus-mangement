@@ -24,9 +24,14 @@ const normalizePlate = (value) => {
     return parts ? parts.slice(1).filter(Boolean).join(" ") : plate;
 };
 
-export default function formValidation(messages = {}, serverErrors = {}) {
+export default function formValidation(
+    messages = {},
+    serverErrors = {},
+    confirmation = null,
+) {
     return {
         messages,
+        confirmation,
         errors: Object.fromEntries(
             Object.entries(serverErrors).map(([key, message]) => [
                 toInputName(key),
@@ -185,7 +190,10 @@ export default function formValidation(messages = {}, serverErrors = {}) {
 
             this.$dispatch("form-validate", state);
 
-            if (fieldsValid && state.valid) return;
+            if (fieldsValid && state.valid) {
+                this.askConfirmation(event, form);
+                return;
+            }
 
             event.preventDefault();
 
@@ -194,6 +202,23 @@ export default function formValidation(messages = {}, serverErrors = {}) {
                     .querySelector(".input-error")
                     ?.scrollIntoView({ behavior: "smooth", block: "center" }),
             );
+        },
+
+        askConfirmation(event, form) {
+            // Tanpa konfigurasi, atau halaman tanpa modal (mis. layout tamu): kirim langsung.
+            if (
+                !this.confirmation ||
+                !document.querySelector("[data-confirm-modal]")
+            )
+                return;
+
+            event.preventDefault();
+
+            this.$dispatch("open-confirmation", {
+                ...this.confirmation,
+                // form.submit() tidak memicu event "submit" lagi, jadi tidak ada validasi/konfirmasi ganda.
+                onConfirm: () => form.submit(),
+            });
         },
 
         // onInput({ target }) {

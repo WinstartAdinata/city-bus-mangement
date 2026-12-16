@@ -169,7 +169,6 @@ return [
         'created' => 'Rute berhasil ditambahkan.',
         'updated' => 'Rute berhasil diperbarui.',
         'deleted' => 'Rute berhasil dihapus.',
-        'delete_failed' => 'Rute tidak dapat dihapus karena sudah digunakan pada trip.',
     ],
 
     'payment_method' => [
@@ -475,5 +474,35 @@ return [
         'forbidden_title' => 'Akses ditolak',
         'forbidden_message' => 'Anda tidak memiliki izin untuk membuka halaman ini.',
         'back_home' => 'Kembali ke beranda',
+    ],
+
+    'confirm' => [
+        'create_title' => 'Simpan :entity baru?',
+        'create_message' => 'Pastikan semua isian sudah benar sebelum disimpan.',
+        'update_title' => 'Simpan perubahan :entity?',
+        'update_message' => 'Perubahan akan menggantikan data yang ada saat ini.',
+        'confirm_button' => 'Ya, simpan',
+        'entity_default' => 'data',
+
+        'entities' => [
+            'account' => 'akun',
+            'fleet' => 'bus',
+            'route' => 'rute',
+            'trip' => 'trip',
+            'seat' => 'kelas kursi',
+            'payment_method' => 'metode pembayaran',
+            'booking' => 'pemesanan',
+        ],
+
+        'account_update_message' => 'Jika kolom password dikosongkan, password lama tidak akan berubah.',
+        'fleet_create_message' => 'Data bus beserta susunan kursinya akan disimpan.',
+        'fleet_update_message' => 'Susunan kursi akan diperbarui. Kursi yang sudah dipesan tidak dapat dihapus.',
+        'seat_update_message' => 'Perubahan harga berlaku untuk pemesanan berikutnya.',
+        'booking_create_message' => 'Pemesanan akan dibuat dengan status Pending.',
+        'booking_update_message' => 'Data penumpang akan disimpan ulang dan harga dihitung ulang.',
+
+        'password_title' => 'Ubah password?',
+        'password_message' => 'Anda akan memakai password baru saat login berikutnya.',
+        'password_button' => 'Ya, ubah',
     ],
 ];

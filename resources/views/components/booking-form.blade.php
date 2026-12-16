@@ -19,6 +19,10 @@
                     return this.trip?.seats ?? [];
                 },
 
+                get seatClassNames() {
+                    return [...new Set(this.seats.map(seat => seat.class))];
+                },
+
                 get total() {
                     return this.passengers.reduce((sum, passenger) => {
                         const seat = this.findSeat(passenger.seat_id);
@@ -118,7 +122,9 @@
 
                     if (this.seatTaken(seat)) return colors.taken;
 
-                    return this.seatSelected(seat) ? 'bg-blue-950 border-blue-950 text-white' : colors.available;
+                    return this.seatSelected(seat)
+                        ? 'bg-blue-950 border-blue-950 text-white'
+                        : colors.available;
                 },
             }
         }
@@ -267,7 +273,7 @@
             <div class="mt-6 rounded-xl border border-line bg-white p-4">
                 <h3 class="mb-3 text-sm font-semibold text-ink">{{ __('messages.booking.seat_legend') }}</h3>
                 <div class="flex flex-wrap gap-x-5 gap-y-3 text-xs text-muted">
-                    <template x-for="name in [...new Set(seats.map(s => s.class))]" :key="name">
+                    <template x-for="name in seatClassNames" :key="name">
                         <span class="flex items-center gap-2">
                             <span class="h-4 w-4 rounded border" :class="window.seatClassColor(name).swatch"></span>
                             <span x-text="name"></span>
@@ -275,6 +281,8 @@
                     </template>
                     <span class="flex items-center gap-2"><span
                             class="h-4 w-4 rounded border border-blue-950 bg-blue-950"></span>{{ __('messages.booking.selected') }}</span>
+                    <span class="flex items-center gap-2"><span
+                            class="h-4 w-4 rounded border border-gray-300 bg-gray-200"></span>{{ __('messages.booking.occupied') }}</span>
                 </div>
             </div>
         </div>

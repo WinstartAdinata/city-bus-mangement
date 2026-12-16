@@ -1,5 +1,6 @@
 @props(['seatClasses', 'initialSeats' => []])
 <x-seat-class-colors />
+
 <div x-data="seatLayout(
     @js(
     $seatClasses
@@ -114,7 +115,8 @@
                 <div class="mx-auto w-fit">
                     <div class="grid gap-2" :style="`grid-template-columns: repeat(${columns}, 48px)`">
                         <template x-for="cell in getCells()" :key="`${activeDeck}-${cell.row}-${cell.column}`">
-                            <button type="button" @click="selectSeat(cell.row, cell.column)" :class="cellClass(cell)"
+                            <button type="button" @click="selectSeat(cell.row, cell.column)"
+                                :class="cellClass(cell)"
                                 class="flex h-12 w-12 flex-col items-center justify-center rounded-lg border text-xs font-semibold transition">
                                 <span
                                     x-text="getSeat(cell.row, cell.column)?.seat_code ?? `${activeDeck == 'lower' ? 'L' : 'U'}-R${cell.row}C${cell.column}`"></span>
@@ -142,8 +144,7 @@
 
                     <template x-for="seatClass in seatClasses" :key="seatClass.id">
                         <div class="flex items-center gap-2">
-                            <span class="h-4 w-4 rounded border"
-                                :class="window.seatClassColor(seatClass.name).swatch"></span>
+                            <span class="h-4 w-4 rounded border" :class="window.seatClassColor(seatClass.name).swatch"></span>
                             <span x-text="seatClass.name"></span>
                         </div>
                     </template>
@@ -326,8 +327,7 @@
             },
 
             seatClassName(seat) {
-                return this.seatClasses.find(c => String(c.id) === String(seat.seat_class_id))
-                    ?.name;
+                return this.seatClasses.find(c => String(c.id) === String(seat.seat_class_id))?.name;
             },
 
             cellClass(cell) {

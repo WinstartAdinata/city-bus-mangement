@@ -4,7 +4,7 @@
     <x-page-header class="mb-6" :title="__('messages.route.edit_title')" :description="__('messages.route.edit_description')" />
 
     <div class="card p-6">
-        <x-form.layout :action="route('routes.update', $route)" :cancel-url="route('routes.index')" method="PUT" :submit-label="__('messages.route.save_button')">
+        <x-form.layout :confirm-entity="__('messages.confirm.entities.route')" :action="route('routes.update', $route)" :cancel-url="route('routes.index')" method="PUT" :submit-label="__('messages.route.save_button')">
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
                 <x-form.select name="origin_city_id" :label="__('messages.route.origin')" :options="$cities" :value="$route->origin_city_id"
                     :required="true" />

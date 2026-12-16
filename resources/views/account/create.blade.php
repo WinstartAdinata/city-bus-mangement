@@ -4,7 +4,7 @@
     <x-page-header class="mb-6" :title="__('messages.account.create_title')" :description="__('messages.account.create_description')" />
 
     <div class="card p-6">
-        <x-form.layout :action="route('accounts.store')" :cancel-url="route('accounts.index')" :submit-label="__('messages.account.create_button')">
+        <x-form.layout :confirm-entity="__('messages.confirm.entities.account')" :action="route('accounts.store')" :cancel-url="route('accounts.index')" :submit-label="__('messages.account.create_button')">
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
                 <x-form.input name="firstname" :label="__('messages.account.first_name')" :rules="['required' => true, 'max' => 25]" />
                 <x-form.input name="lastname" :label="__('messages.account.last_name')" :rules="['required' => true, 'max' => 25]" />

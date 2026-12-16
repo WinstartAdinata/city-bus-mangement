@@ -169,7 +169,6 @@ return [
         'created' => 'The route has been created successfully.',
         'updated' => 'The route has been updated successfully.',
         'deleted' => 'The route has been deleted successfully.',
-        'delete_failed' => 'This route cannot be deleted because it is already used by a trip.',
     ],
 
     'payment_method' => [
@@ -474,5 +473,35 @@ return [
         'forbidden_title' => 'Access denied',
         'forbidden_message' => 'You do not have permission to open this page.',
         'back_home' => 'Back to home',
+    ],
+
+    'confirm' => [
+        'create_title' => 'Save new :entity?',
+        'create_message' => 'Make sure everything is correct before saving.',
+        'update_title' => 'Save changes to this :entity?',
+        'update_message' => 'The changes will replace the current data.',
+        'confirm_button' => 'Yes, save',
+        'entity_default' => 'record',
+
+        'entities' => [
+            'account' => 'account',
+            'fleet' => 'bus',
+            'route' => 'route',
+            'trip' => 'trip',
+            'seat' => 'seat class',
+            'payment_method' => 'payment method',
+            'booking' => 'booking',
+        ],
+
+        'account_update_message' => 'If the password field is left empty, the current password stays the same.',
+        'fleet_create_message' => 'The bus and its seat layout will be saved.',
+        'fleet_update_message' => 'The seat layout will be updated. Seats that are already booked cannot be removed.',
+        'seat_update_message' => 'Price changes apply to future bookings.',
+        'booking_create_message' => 'The booking will be created with Pending status.',
+        'booking_update_message' => 'Passengers will be saved again and the price recalculated.',
+
+        'password_title' => 'Change password?',
+        'password_message' => 'You will use the new password the next time you log in.',
+        'password_button' => 'Yes, change',
     ],
 ];

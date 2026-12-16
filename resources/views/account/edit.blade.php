@@ -4,7 +4,8 @@
     <x-page-header class="mb-6" :title="__('messages.account.edit_title')" :description="__('messages.account.edit_description')" />
 
     <div class="card p-6">
-        <x-form.layout :action="route('accounts.update', $account)" :cancel-url="route('accounts.index')" method="PUT" :submit-label="__('messages.account.save_button')">
+        <x-form.layout :confirm-entity="__('messages.confirm.entities.account')" :confirm-message="__('messages.confirm.account_update_message')" :action="route('accounts.update', $account)" :cancel-url="route('accounts.index')" method="PUT"
+            :submit-label="__('messages.account.save_button')">
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
                 <x-form.input name="firstname" :label="__('messages.account.first_name')" :value="$account->firstname" :rules="['required' => true, 'max' => 25]" />
                 <x-form.input name="lastname" :label="__('messages.account.last_name')" :value="$account->lastname" :rules="['required' => true, 'max' => 25]" />

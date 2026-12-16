@@ -16,7 +16,7 @@
         </p>
 
         {{-- Login Form --}}
-        <x-form.layout :action="route('login.process')" :show-cancel="false" actions-class="" submit-class="btn btn-primary w-full py-3"
+        <x-form.layout :confirm="false" :action="route('login.process')" :show-cancel="false" actions-class="" submit-class="btn btn-primary w-full py-3"
             :submit-label="__('messages.auth.button')">
 
             {{-- Email --}}

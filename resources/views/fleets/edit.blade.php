@@ -11,7 +11,8 @@
         <x-page-header :title="__('messages.fleet.edit_title')" :description="__('messages.fleet.edit_description')" />
 
         <div class="card p-6">
-            <x-form.layout :action="route('fleets.update', $fleet)" method="PUT" :cancel-url="route('fleets.index')" :submit-label="__('messages.fleet.update_button')">
+            <x-form.layout :confirm-entity="__('messages.confirm.entities.fleet')" :confirm-message="__('messages.confirm.fleet_update_message')" :action="route('fleets.update', $fleet)" method="PUT" :cancel-url="route('fleets.index')"
+                :submit-label="__('messages.fleet.update_button')">
                 <div x-data="{
                     showValidationErrors: false,
                     seatLayoutValid: false,

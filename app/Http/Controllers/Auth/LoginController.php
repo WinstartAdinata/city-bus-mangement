@@ -22,7 +22,7 @@ class LoginController extends Controller
             $request->session()->regenerate();
             $request->session()->forget('url.intended');
 
-            $landing = Auth::user()->role->name === 'admin'
+            $landing = auth()->user()->role->name === 'admin'
                 ? 'accounts.index'
                 : 'dashboard.index';
 
@@ -32,7 +32,9 @@ class LoginController extends Controller
         }
 
         return back()
-            ->withErrors(['email' => __('messages.auth.failed')])
+            ->withErrors([
+                'email' => __('messages.auth.failed'),
+            ])
             ->onlyInput('email');
     }
 

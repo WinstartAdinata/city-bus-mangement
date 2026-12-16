@@ -43,7 +43,7 @@
         </div>
 
         {{-- Register Form --}}
-        <x-form.layout :action="route('register.process')" :show-cancel="false" form-class="space-y-6" actions-class=""
+        <x-form.layout :confirm="false" :action="route('register.process')" :show-cancel="false" form-class="space-y-6" actions-class=""
             submit-class="btn btn-primary w-full py-3" :submit-label="__('messages.auth.register_button')">
 
             <div class="grid grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2">
