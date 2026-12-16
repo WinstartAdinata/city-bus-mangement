@@ -1,7 +1,5 @@
 const UNTRIMMED = ["password", "password_confirmation", "current_password"];
 
-const RELATED_RULES = ["confirmed", "different", "after", "after_or_equal"];
-
 const toInputName = (key) =>
     key
         .split(".")
@@ -205,7 +203,6 @@ export default function formValidation(
         },
 
         askConfirmation(event, form) {
-            // Tanpa konfigurasi, atau halaman tanpa modal (mis. layout tamu): kirim langsung.
             if (
                 !this.confirmation ||
                 !document.querySelector("[data-confirm-modal]")
@@ -216,34 +213,9 @@ export default function formValidation(
 
             this.$dispatch("open-confirmation", {
                 ...this.confirmation,
-                // form.submit() tidak memicu event "submit" lagi, jadi tidak ada validasi/konfirmasi ganda.
                 onConfirm: () => form.submit(),
             });
         },
-
-        // onInput({ target }) {
-        //     if (target.name && this.errors[target.name]) {
-        //         this.validateField(target);
-        //     }
-        // },
-
-        // onChange({ target }) {
-        //     if (!target.name) return;
-
-        //     this.format(target);
-        //     this.validateField(target);
-
-        //     target.form?.querySelectorAll("[data-rules]").forEach((input) => {
-        //         const rules = this.getRules(input);
-        //         const depends = RELATED_RULES.some(
-        //             (rule) => rules[rule] === target.name,
-        //         );
-
-        //         if (depends && (input.value || this.errors[input.name])) {
-        //             this.validateField(input);
-        //         }
-        //     });
-        // },
 
         clearField(name) {
             this.errors[name] = "";
