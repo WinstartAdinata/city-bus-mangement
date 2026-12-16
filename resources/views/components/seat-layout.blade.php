@@ -1,5 +1,5 @@
 @props(['seatClasses', 'initialSeats' => []])
-
+<x-seat-class-colors />
 <div x-data="seatLayout(
     @js(
     $seatClasses
@@ -114,19 +114,7 @@
                 <div class="mx-auto w-fit">
                     <div class="grid gap-2" :style="`grid-template-columns: repeat(${columns}, 48px)`">
                         <template x-for="cell in getCells()" :key="`${activeDeck}-${cell.row}-${cell.column}`">
-                            <button type="button" @click="selectSeat(cell.row, cell.column)"
-                                :class="{
-                                    'border-primary bg-primary text-white': selectedSeat?.row_number === cell.row &&
-                                        selectedSeat?.column_number === cell.column,
-                                    'border-primary-soft-hover bg-primary-soft text-primary': getSeat(cell.row, cell
-                                        .column) && !(
-                                        selectedSeat?.row_number === cell.row && selectedSeat?.column_number ===
-                                        cell.column),
-                                    'border-line-strong bg-surface text-subtle hover:border-primary-ink': !getSeat(cell
-                                        .row,
-                                        cell.column) && !(selectedSeat?.row_number === cell.row && selectedSeat
-                                        ?.column_number === cell.column)
-                                }"
+                            <button type="button" @click="selectSeat(cell.row, cell.column)" :class="cellClass(cell)"
                                 class="flex h-12 w-12 flex-col items-center justify-center rounded-lg border text-xs font-semibold transition">
                                 <span
                                     x-text="getSeat(cell.row, cell.column)?.seat_code ?? `${activeDeck == 'lower' ? 'L' : 'U'}-R${cell.row}C${cell.column}`"></span>
@@ -152,10 +140,13 @@
                         {{ __('messages.seat_layout.available') }}
                     </div>
 
-                    <div class="flex items-center gap-2">
-                        <span class="h-4 w-4 rounded border border-primary-soft-hover bg-primary-soft"></span>
-                        {{ __('messages.seat_layout.occupied') }}
-                    </div>
+                    <template x-for="seatClass in seatClasses" :key="seatClass.id">
+                        <div class="flex items-center gap-2">
+                            <span class="h-4 w-4 rounded border"
+                                :class="window.seatClassColor(seatClass.name).swatch"></span>
+                            <span x-text="seatClass.name"></span>
+                        </div>
+                    </template>
 
                     <div class="flex items-center gap-2">
                         <span class="h-4 w-4 rounded border border-primary bg-primary"></span>
@@ -332,6 +323,22 @@
                     seat.row_number === row &&
                     seat.column_number === column
                 );
+            },
+
+            seatClassName(seat) {
+                return this.seatClasses.find(c => String(c.id) === String(seat.seat_class_id))
+                    ?.name;
+            },
+
+            cellClass(cell) {
+                const seat = this.getSeat(cell.row, cell.column);
+                const selected = this.selectedSeat?.row_number === cell.row &&
+                    this.selectedSeat?.column_number === cell.column;
+
+                if (selected) return 'border-primary bg-primary text-white';
+                if (seat) return window.seatClassColor(this.seatClassName(seat)).available;
+
+                return 'border-line-strong bg-surface text-subtle hover:border-primary-ink';
             },
 
             selectSeat(row, column) {

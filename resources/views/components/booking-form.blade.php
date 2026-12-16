@@ -1,4 +1,5 @@
 @props(['trips', 'paymentMethods', 'genders', 'initialPassengers', 'bookingStatuses' => [], 'booking' => null])
+<x-seat-class-colors />
 <div x-data="bookingForm()"
     @form-validate.window="checkBooking($event.detail)" class="space-y-8">
     <script>
@@ -92,7 +93,6 @@
                     if (this.passengers.length <= 1) return;
 
                     this.passengers.splice(index, 1);
-                    // Nomor urut penumpang bergeser, jadi error lama tidak berlaku lagi.
                     this.clearPrefix('passengers');
 
                     if (index < this.activePassengerIndex) {
@@ -114,11 +114,11 @@
                 },
 
                 getSeatClass(seat) {
-                    if (this.seatTaken(seat)) return 'bg-gray-200 border-gray-300 text-gray-400 cursor-not-allowed';
+                    const colors = window.seatClassColor(seat.class);
 
-                    return this.seatSelected(seat)
-                        ? 'bg-blue-950 border-blue-950 text-white'
-                        : 'bg-white border-gray-300 text-gray-700 hover:border-blue-500';
+                    if (this.seatTaken(seat)) return colors.taken;
+
+                    return this.seatSelected(seat) ? 'bg-blue-950 border-blue-950 text-white' : colors.available;
                 },
             }
         }
@@ -255,6 +255,7 @@
                             x-for="seat in seats.filter(s => s.deck===activeDeck).sort((a,b)=>a.row-b.row || a.column-b.column)"
                             :key="seat.id">
                             <button type="button" @click="selectSeat(seat)"
+                                :title="`${seat.code} · ${seat.class}${seat.taken ? ' · ' + @js(__('messages.booking.occupied')) : ''}`"
                                 :disabled="seatTaken(seat) || seatSelectedByAnotherPassenger(seat)"
                                 :style="`grid-row:${seat.row};grid-column:${seat.column}`" :class="getSeatClass(seat)"
                                 class="flex h-12 w-12 flex-col items-center justify-center rounded-lg border text-xs font-semibold transition"><span
@@ -266,12 +267,14 @@
             <div class="mt-6 rounded-xl border border-line bg-white p-4">
                 <h3 class="mb-3 text-sm font-semibold text-ink">{{ __('messages.booking.seat_legend') }}</h3>
                 <div class="flex flex-wrap gap-x-5 gap-y-3 text-xs text-muted">
-                    <span class="flex items-center gap-2"><span
-                            class="h-4 w-4 rounded border border-gray-300 bg-white"></span>{{ __('messages.booking.available') }}</span>
+                    <template x-for="name in [...new Set(seats.map(s => s.class))]" :key="name">
+                        <span class="flex items-center gap-2">
+                            <span class="h-4 w-4 rounded border" :class="window.seatClassColor(name).swatch"></span>
+                            <span x-text="name"></span>
+                        </span>
+                    </template>
                     <span class="flex items-center gap-2"><span
                             class="h-4 w-4 rounded border border-blue-950 bg-blue-950"></span>{{ __('messages.booking.selected') }}</span>
-                    <span class="flex items-center gap-2"><span
-                            class="h-4 w-4 rounded border border-gray-300 bg-gray-200"></span>{{ __('messages.booking.occupied') }}</span>
                 </div>
             </div>
         </div>
