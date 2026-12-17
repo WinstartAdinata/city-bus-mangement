@@ -61,10 +61,4 @@ return [
         'icon' => 'lock-keyhole',
         'roles' => ['user'],
     ],
-    [
-        'label' => 'messages.menu.logout',
-        'route' => 'logout',
-        'icon' => 'log-out',
-        'roles' => ['admin', 'user'],
-    ],
 ];

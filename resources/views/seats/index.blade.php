@@ -36,14 +36,13 @@
                                 {{ __('messages.seat.edit') }}
                             </a>
 
-                            <button type="button"
+                            <button class="btn btn-sm btn-danger shrink-0" type="button"
                                 @click="$dispatch('open-confirmation', {
                                     title: @js(__('messages.seat.delete_title')),
                                     message: @js(__('messages.seat.delete_confirmation')),
                                     confirmColor: 'btn-danger-solid',
                                     formId: 'delete-seat-{{ $seat->id }}'
-                                })"
-                                class="btn btn-sm btn-danger shrink-0">
+                                })">
                                 {{ __('messages.seat.delete') }}
                             </button>
 

@@ -8,37 +8,15 @@
         @foreach (config('menu') as $menu)
             @if (in_array($userRole, $menu['roles'] ?? []))
                 @php
-                    $isLogout = $menu['route'] === 'logout';
                     $isActive = request()->routeIs($menu['route']);
                 @endphp
 
-                @if ($isLogout)
-                    <button type="button"
-                        @click="$dispatch('open-confirmation', {
-                            title: @js(__('messages.menu.logout_title')),
-                            message: @js(__('messages.menu.logout_confirmation')),
-                            confirmText: @js(__('messages.menu.logout')),
-                            cancelText: @js(__('messages.menu.cancel')),
-                            confirmColor: 'btn-danger-solid',
-                            formId: 'logout-form'
-                        })"
-                        class="nav-link">
-                        <x-dynamic-component :component="'lucide-' . $menu['icon']" class="h-5 w-5 shrink-0" />
+                <a href="{{ route($menu['route']) }}" class="nav-link {{ $isActive ? 'nav-link-active' : '' }}">
+                    <x-dynamic-component :component="'lucide-' . $menu['icon']" class="h-5 w-5 shrink-0" />
 
-                        <span>{{ __($menu['label']) }}</span>
-                    </button>
-                @else
-                    <a href="{{ route($menu['route']) }}" class="nav-link {{ $isActive ? 'nav-link-active' : '' }}">
-                        <x-dynamic-component :component="'lucide-' . $menu['icon']" class="h-5 w-5 shrink-0" />
-
-                        <span>{{ __($menu['label']) }}</span>
-                    </a>
-                @endif
+                    <span>{{ __($menu['label']) }}</span>
+                </a>
             @endif
         @endforeach
     </nav>
 </aside>
-
-<form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
-    @csrf
-</form>

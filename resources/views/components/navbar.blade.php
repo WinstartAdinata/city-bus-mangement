@@ -36,5 +36,27 @@
 
         </div>
 
+        <span class="h-6 w-px shrink-0 bg-line"></span>
+
+        <button type="button"
+            @click="$dispatch('open-confirmation', {
+                title: @js(__('messages.menu.logout_title')),
+                message: @js(__('messages.menu.logout_confirmation')),
+                confirmText: @js(__('messages.menu.logout')),
+                cancelText: @js(__('messages.menu.cancel')),
+                confirmColor: 'btn-danger-solid',
+                formId: 'logout-form'
+            })"
+            title="{{ __('messages.menu.logout') }}" aria-label="{{ __('messages.menu.logout') }}"
+            class="flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-body transition hover:bg-surface-sunken hover:text-red-600">
+            <x-dynamic-component component="lucide-log-out" class="h-5 w-5 shrink-0" />
+
+            <span class="hidden sm:inline">{{ __('messages.menu.logout') }}</span>
+        </button>
+
     </div>
 </nav>
+
+<form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
+    @csrf
+</form>
