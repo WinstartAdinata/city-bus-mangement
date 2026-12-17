@@ -40,18 +40,23 @@
                     </td>
                     <td class="px-6 py-4">
                         <div class="flex flex-wrap items-center justify-center gap-2">
-                            <a href="{{ route('bookings.edit', $booking) }}"
-                                class="btn btn-sm btn-warning">{{ __('messages.booking.edit') }}</a>
-                            <a href="{{ route('bookings.tickets', $booking) }}" target="_blank"
-                                class="btn btn-sm btn-soft">{{ __('messages.booking.print_ticket') }}</a>
-                            <a href="{{ route('bookings.invoice', $booking) }}" target="_blank"
-                                class="btn btn-sm btn-soft">{{ __('messages.booking.print_invoice') }}</a>
-                            <form id="delete-booking-{{ $booking->id }}"
-                                action="{{ route('bookings.destroy', $booking) }}" method="POST" class="hidden">@csrf
-                                @method('DELETE')</form>
-                            <button type="button"
-                                @click="$dispatch('open-confirmation', { title: @js(__('messages.booking.delete_title')), message: @js(__('messages.booking.delete_confirmation')), confirmColor: 'btn-danger-solid', formId: 'delete-booking-{{ $booking->id }}' })"
-                                class="btn btn-sm btn-danger">{{ __('messages.booking.delete') }}</button>
+                            @if ($booking->status->value == 'paid')
+                                <a href="{{ route('bookings.edit', $booking) }}"
+                                    class="btn btn-sm btn-warning">{{ __('messages.booking.view') }}</a>
+                                <a href="{{ route('bookings.tickets', $booking) }}" target="_blank"
+                                    class="btn btn-sm btn-soft">{{ __('messages.booking.print_ticket') }}</a>
+                                <a href="{{ route('bookings.invoice', $booking) }}" target="_blank"
+                                    class="btn btn-sm btn-soft">{{ __('messages.booking.print_invoice') }}</a>
+                            @else
+                                <a href="{{ route('bookings.edit', $booking) }}"
+                                    class="btn btn-sm btn-warning">{{ __('messages.booking.edit') }}</a>
+                                <form id="delete-booking-{{ $booking->id }}"
+                                    action="{{ route('bookings.destroy', $booking) }}" method="POST" class="hidden">@csrf
+                                    @method('DELETE')</form>
+                                <button type="button"
+                                    @click="$dispatch('open-confirmation', { title: @js(__('messages.booking.delete_title')), message: @js(__('messages.booking.delete_confirmation')), confirmColor: 'btn-danger-solid', formId: 'delete-booking-{{ $booking->id }}' })"
+                                    class="btn btn-sm btn-danger">{{ __('messages.booking.delete') }}</button>
+                            @endif
                         </div>
                     </td>
                 </tr>

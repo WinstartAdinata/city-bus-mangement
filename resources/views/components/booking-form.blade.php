@@ -1,4 +1,4 @@
-@props(['trips', 'paymentMethods', 'genders', 'initialPassengers', 'bookingStatuses' => [], 'booking' => null])
+@props(['trips', 'paymentMethods', 'genders', 'initialPassengers', 'bookingStatuses' => [], 'booking' => null, 'locked' => false])
 <x-seat-class-colors />
 <div x-data="bookingForm()"
     @form-validate.window="checkBooking($event.detail)" class="space-y-8">
@@ -9,6 +9,7 @@
                 passengers: @js(array_values((array) old('passengers', $initialPassengers))),
                 tripId: @js((string) old('trip_id', $booking->trip_id ?? '')),
                 activeDeck: 'lower',
+                locked: @js($locked),
                 activePassengerIndex: null,
 
                 get trip() {
@@ -60,6 +61,8 @@
                 },
 
                 selectPassenger(index) {
+                    if (this.locked) return;
+
                     this.activePassengerIndex = this.activePassengerIndex === index ? null : index;
                 },
 
@@ -68,7 +71,7 @@
                 },
 
                 selectSeat(seat) {
-                    if (this.seatTaken(seat) || this.seatSelectedByAnotherPassenger(seat)) return;
+                    if (this.locked || this.seatTaken(seat) || this.seatSelectedByAnotherPassenger(seat)) return;
 
                     const passenger = this.passengers[this.activePassengerIndex];
 
@@ -80,11 +83,15 @@
                 },
 
                 changeTrip() {
+                    if (this.locked) return;
+
                     this.passengers.forEach(p => p.seat_id = '');
                     this.activePassengerIndex = null;
                 },
 
                 addPassenger() {
+                    if (this.locked) return;
+
                     this.passengers.push({
                         firstname: '', lastname: '', birth_date: '', phone: '',
                         id_number: '', gender: '', seat_id: '',
@@ -94,9 +101,10 @@
                 },
 
                 removePassenger(index) {
-                    if (this.passengers.length <= 1) return;
+                    if (this.locked || this.passengers.length <= 1) return;
 
                     this.passengers.splice(index, 1);
+                    // Nomor urut penumpang bergeser, jadi error lama tidak berlaku lagi.
                     this.clearPrefix('passengers');
 
                     if (index < this.activePassengerIndex) {
@@ -133,7 +141,7 @@
     <section class="space-y-4">
         <div><h2 class="section-title">{{ __('messages.booking.trip_information') }}</h2><p class="text-help">{{ __('messages.booking.trip_description') }}</p></div>
         <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <x-form.select name="trip_id" :label="__('messages.booking.trip')"
+            <x-form.select :disabled="$locked" name="trip_id" :label="__('messages.booking.trip')"
                 :placeholder="__('messages.booking.trip_placeholder')" :required="true" x-model="tripId"
                 @change="changeTrip()">
                 <template x-for="tripOption in trips" :key="tripOption.id">
@@ -143,12 +151,12 @@
                 </template>
             </x-form.select>
 
-            <x-form.select name="payment_method_id" :label="__('messages.booking.payment_method')"
+            <x-form.select :disabled="$locked" name="payment_method_id" :label="__('messages.booking.payment_method')"
                 :placeholder="__('messages.booking.payment_method_placeholder')" :options="$paymentMethods"
                 :value="$booking->payment_method_id ?? ''" :required="true" />
 
             @if ($booking)
-                <x-form.select name="status" :label="__('messages.booking.status')" :placeholder="false"
+                <x-form.select :disabled="$locked" name="status" :label="__('messages.booking.status')" :placeholder="false"
                     :required="true">
                     @foreach ($bookingStatuses as $statusOption)
                         <option value="{{ $statusOption['value'] }}" @selected(old('status', $booking->status->value) === $statusOption['value'])>
@@ -170,7 +178,7 @@
         <div>
             <h2 class="section-title">{{ __('messages.booking.passenger_information') }}</h2>
             <p class="text-help">{{ __('messages.booking.passenger_description') }}</p>
-        </div><button type="button" @click="addPassenger()" class="btn btn-sm btn-soft">+
+        </div><button type="button" @click="addPassenger()" @disabled($locked) class="btn btn-sm btn-soft">+
             {{ __('messages.booking.add_passenger') }}</button>
     </div>
     <x-form.error name="passengers" />
@@ -182,37 +190,37 @@
                         x-text="index + 1"></span></h3>
                 <div class="flex items-center gap-3">
                     <button type="button" @click="selectPassenger(index)"
-                        :class="activePassengerIndex === index ? 'btn-primary' : 'btn-soft'" class="btn btn-sm">
+                        :class="activePassengerIndex === index ? 'btn-primary' : 'btn-soft'" @disabled($locked) class="btn btn-sm">
                         <span
                             x-text="activePassengerIndex === index ? @js(__('messages.booking.stop_assigning_seat')) : @js(__('messages.booking.choose_seat_for_passenger'))"></span>
                     </button>
-                    <button type="button" x-show="passengers.length > 1" @click="removePassenger(index)"
+                    <button type="button" x-show="passengers.length > 1" @click="removePassenger(index)" @disabled($locked)
                         class="text-sm font-medium text-red-600 btn btn-sm btn-danger">{{ __('messages.booking.remove') }}</button>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <x-form.input name="firstname" bind="`passengers[${index}][firstname]`" :label="__('messages.booking.firstname')"
+                <x-form.input :disabled="$locked" name="firstname" bind="`passengers[${index}][firstname]`" :label="__('messages.booking.firstname')"
                     :placeholder="__('messages.booking.firstname_placeholder')" :rules="['max' => 100]" :required="true" x-model="passenger.firstname" />
 
-                <x-form.input name="lastname" bind="`passengers[${index}][lastname]`" :label="__('messages.booking.lastname')"
+                <x-form.input :disabled="$locked" name="lastname" bind="`passengers[${index}][lastname]`" :label="__('messages.booking.lastname')"
                     :placeholder="__('messages.booking.lastname_placeholder')" :rules="['max' => 100]" :required="true" x-model="passenger.lastname" />
 
-                <x-form.input name="birth_date" bind="`passengers[${index}][birth_date]`" type="date"
+                <x-form.input :disabled="$locked" name="birth_date" bind="`passengers[${index}][birth_date]`" type="date"
                     :label="__('messages.booking.birth_date')" :rules="['before_today' => true]" :required="true" max="{{ now()->subDay()->toDateString() }}"
                     x-model="passenger.birth_date" />
 
-                <x-form.select name="gender" bind="`passengers[${index}][gender]`" :label="__('messages.booking.gender')"
+                <x-form.select :disabled="$locked" name="gender" bind="`passengers[${index}][gender]`" :label="__('messages.booking.gender')"
                     :placeholder="__('messages.booking.gender_placeholder')" :rules="['in' => array_column(collect($genders)->all(), 'value')]" :required="true" x-model="passenger.gender">
                     @foreach ($genders as $gender)
                         <option value="{{ $gender['value'] }}">{{ $gender['label'] }}</option>
                     @endforeach
                 </x-form.select>
 
-                <x-form.input name="id_number" bind="`passengers[${index}][id_number]`" :label="__('messages.booking.id_number')"
+                <x-form.input :disabled="$locked" name="id_number" bind="`passengers[${index}][id_number]`" :label="__('messages.booking.id_number')"
                     :placeholder="__('messages.booking.id_number_placeholder')" :rules="['max' => 50]" :required="true" x-model="passenger.id_number" />
 
-                <x-form.input name="phone" bind="`passengers[${index}][phone]`" type="tel" :label="__('messages.booking.phone')"
+                <x-form.input :disabled="$locked" name="phone" bind="`passengers[${index}][phone]`" type="tel" :label="__('messages.booking.phone')"
                     :placeholder="__('messages.booking.phone_placeholder')" :rules="['phone_format' => true, 'min' => 7, 'max' => 16]" x-model="passenger.phone" />
 
                 <div class="space-y-1.5 md:col-span-2">
@@ -224,7 +232,7 @@
                         <span x-show="!passenger.seat_id"
                             class="text-sm text-muted">{{ __('messages.booking.no_seat_selected') }}</span>
                     </div>
-                    <x-form.input name="seat_id" bind="`passengers[${index}][seat_id]`" type="hidden"
+                    <x-form.input :disabled="$locked" name="seat_id" bind="`passengers[${index}][seat_id]`" type="hidden"
                         :rules="['distinct' => true]" :required="true" x-model="passenger.seat_id" />
                 </div>
             </div>
@@ -262,7 +270,7 @@
                             :key="seat.id">
                             <button type="button" @click="selectSeat(seat)"
                                 :title="`${seat.code} · ${seat.class}${seat.taken ? ' · ' + @js(__('messages.booking.occupied')) : ''}`"
-                                :disabled="seatTaken(seat) || seatSelectedByAnotherPassenger(seat)"
+                                :disabled="locked || seatTaken(seat) || seatSelectedByAnotherPassenger(seat)"
                                 :style="`grid-row:${seat.row};grid-column:${seat.column}`" :class="getSeatClass(seat)"
                                 class="flex h-12 w-12 flex-col items-center justify-center rounded-lg border text-xs font-semibold transition"><span
                                     x-text="seat.code"></span></button>
@@ -293,6 +301,7 @@
                     x-text="activePassengerIndex === null ? @js(__('messages.booking.no_passenger_assigning')) : @js(__('messages.booking.click_seat_to_assign'))">
                 </p><template x-for="(passenger,index) in passengers" :key="index"><button type="button"
                         @click="selectPassenger(index)"
+                        :disabled="locked"
                         :class="activePassengerIndex === index ? 'border-blue-950 bg-blue-50' :
                             'border-transparent hover:bg-surface-muted'"
                         class="flex w-full items-center justify-between rounded-lg border-b border-line px-2 py-3 text-left text-sm last:border-0"><span><span

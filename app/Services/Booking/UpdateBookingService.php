@@ -17,6 +17,13 @@ class UpdateBookingService
     {
         return DB::transaction(function () use ($booking, $data) {
             $booking = Booking::lockForUpdate()->findOrFail($booking->id);
+
+            // Booking yang sudah dibayar hanya bisa dilihat; tolak perubahan walau lewat request langsung.
+            if ($booking->status === BookingStatus::Paid) {
+                throw ValidationException::withMessages([
+                    'status' => __('messages.booking.paid_locked'),
+                ]);
+            }
             $trip = Trip::with('route')->lockForUpdate()->findOrFail($data['trip_id']);
 
             if ($trip->departure_at->isPast() && $trip->id !== (int) $booking->trip_id) {

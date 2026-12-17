@@ -8,6 +8,8 @@
     'formClass' => 'space-y-5',
     'submitClass' => 'btn btn-primary px-5',
     'actionsClass' => 'flex justify-end gap-3 border-t border-line pt-5',
+    'submitDisabled' => false,
+    'cancelLabel' => null,
     'confirm' => true,
     'confirmEntity' => null,
     'confirmTitle' => null,
@@ -55,11 +57,11 @@
         <div class="{{ $actionsClass }}">
             @if ($showCancel)
                 <a href="{{ $cancelUrl ?? url()->previous() }}" class="btn btn-secondary px-5">
-                    {{ __('messages.menu.cancel') }}
+                    {{ $cancelLabel ?? __('messages.menu.cancel') }}
                 </a>
             @endif
 
-            <button type="submit" class="{{ $submitClass }}">
+            <button type="submit" class="{{ $submitClass }}" @disabled($submitDisabled)>
                 {{ $submitLabel }}
             </button>
         </div>
