@@ -16,7 +16,7 @@ abstract class BaseRequest extends FormRequest
         $messages = [
             'phone.regex' => __('messages.validation.phone_format'),
             'passengers.*.phone.regex' => __('messages.validation.phone_format'),
-            'different' => __('messages.validation.different_2'),
+            'different' => __('messages.validation.different'),
             'enum' => __('messages.validation.in'),
             'before' => __('messages.validation.before_today'),
         ];

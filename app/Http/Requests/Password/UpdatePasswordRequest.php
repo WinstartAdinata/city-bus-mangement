@@ -40,7 +40,7 @@ class UpdatePasswordRequest extends BaseRequest
     {
         return array_merge(parent::messages(), [
             'current_password' => __('messages.validation.current_password'),
-            'different' => __('messages.validation.different'),
+            'different' => __('messages.validation.different_password'),
             'same' => __('messages.validation.same'),
         ]);
     }

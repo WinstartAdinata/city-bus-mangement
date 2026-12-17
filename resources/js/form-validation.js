@@ -49,6 +49,23 @@ export default function formValidation(
             return input.form?.querySelector(`[name="${name}"]`);
         },
 
+        attributeLabel(input) {
+            const label =
+                input.parentElement?.querySelector(":scope > label") ??
+                (input.id
+                    ? document.querySelector(
+                          `label[for="${CSS.escape(input.id)}"]`,
+                      )
+                    : null);
+
+            const text = (label?.textContent ?? "")
+                .replace("*", "")
+                .replace(/\s+/g, " ")
+                .trim();
+
+            return text || input.name.replace(/_id$/, "").replace(/_/g, " ");
+        },
+
         message(key, replace = {}) {
             return Object.entries(replace).reduce(
                 (text, [search, value]) => text.replace(`:${search}`, value),
@@ -115,7 +132,9 @@ export default function formValidation(
             if (rules.max_value !== undefined && number > rules.max_value)
                 return this.message("max_value", { max: rules.max_value });
             if (rules.different && value === other(rules.different))
-                return this.message("different");
+                return this.message(rules.different_message ?? "different", {
+                    attribute: this.attributeLabel(input),
+                });
             if (rules.before_today && value >= today())
                 return this.message("before_today");
             if (rules.after_now && new Date(value) <= new Date())

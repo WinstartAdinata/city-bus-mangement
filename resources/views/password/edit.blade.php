@@ -19,6 +19,7 @@
                     'min' => 8,
                     'max' => 255,
                     'different' => 'old_password',
+                    'different_message' => 'different_password',
                 ]"
                     :required="true" />
 

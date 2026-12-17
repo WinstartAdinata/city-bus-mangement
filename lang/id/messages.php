@@ -46,8 +46,8 @@ return [
         'exists' => 'Nilai yang dipilih tidak valid.',
         'confirmed' => 'Konfirmasi tidak sesuai.',
         'same' => 'Field ini harus sesuai dengan :attribute.',
-        'different' => 'Password baru harus berbeda dari password saat ini.',
-        'different_2' => ':attribute harus berbeda.',
+        'different_password' => 'Password baru harus berbeda dari password saat ini.',
+        'different' => ':attribute harus berbeda.',
         'current_password' => 'Password saat ini salah.',
         'phone_format' => 'Nomor telepon hanya boleh berisi angka.',
         'plate_number' => 'Nomor polisi tidak valid. Contoh: B 1234 ABC.',
@@ -473,6 +473,7 @@ return [
         'selected_seat' => 'Kursi Dipilih',
         'seat_already_added' => 'Kursi ini sudah ditambahkan.',
         'updated' => 'Data armada berhasil diperbarui.',
+        'grid_hint' => 'Dimensi tidak bisa lebih kecil dari kursi terjauh; hapus kursinya lebih dulu untuk memperkecil.',
     ],
 
     'error' => [

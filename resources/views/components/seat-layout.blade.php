@@ -101,7 +101,7 @@
             x-bind:max="maxColumns()" :submit="false" x-model.number="columns"
             @change="updateDimensions($event)" />
 
-        <p class="col-span-2 text-xs text-muted">
+        <p class="col-span-auto text-xs text-muted">
             {{ __('messages.seat_layout.grid_hint', ['rows' => config('cbm.seat_grid.max_rows'), 'columns' => config('cbm.seat_grid.max_columns')]) }}
         </p>
     </div>

@@ -46,8 +46,8 @@ return [
         'exists' => 'The selected value is invalid.',
         'confirmed' => 'The confirmation does not match.',
         'same' => 'This field must match :attribute.',
-        'different' => 'The new password must be different from the current password.',
-        'different_2' => 'The :attribute must be different.',
+        'different_password' => 'The new password must be different from the current password.',
+        'different' => 'The :attribute must be different.',
         'current_password' => 'The current password is incorrect.',
         'date' => 'Please enter a valid date.',
         'after_or_equal' => 'The end date must not be earlier than the start date.',
@@ -472,6 +472,7 @@ return [
         'selected' => 'Selected',
         'selected_seat' => 'Selected Seat',
         'seat_already_added' => 'This seat has already been added.',
+        'grid_hint' => 'The dimension cannot be smaller than the farthest seat. Please remove that seat first to shrink it.',
     ],
 
     'error' => [
