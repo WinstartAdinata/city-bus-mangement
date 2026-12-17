@@ -1,4 +1,12 @@
-@props(['trips', 'paymentMethods', 'genders', 'initialPassengers', 'bookingStatuses' => [], 'booking' => null, 'locked' => false])
+@props([
+    'trips',
+    'paymentMethods',
+    'genders',
+    'initialPassengers',
+    'bookingStatuses' => [],
+    'booking' => null,
+    'locked' => false,
+])
 <x-seat-class-colors />
 <div x-data="bookingForm()"
     @form-validate.window="checkBooking($event.detail)" class="space-y-8">
@@ -190,38 +198,44 @@
                         x-text="index + 1"></span></h3>
                 <div class="flex items-center gap-3">
                     <button type="button" @click="selectPassenger(index)"
-                        :class="activePassengerIndex === index ? 'btn-primary' : 'btn-soft'" @disabled($locked) class="btn btn-sm">
+                        :class="activePassengerIndex === index ? 'btn-primary' : 'btn-soft'"
+                        @disabled($locked) class="btn btn-sm">
                         <span
                             x-text="activePassengerIndex === index ? @js(__('messages.booking.stop_assigning_seat')) : @js(__('messages.booking.choose_seat_for_passenger'))"></span>
                     </button>
-                    <button type="button" x-show="passengers.length > 1" @click="removePassenger(index)" @disabled($locked)
+                    <button type="button" x-show="passengers.length > 1" @click="removePassenger(index)"
+                        @disabled($locked)
                         class="text-sm font-medium text-red-600 btn btn-sm btn-danger">{{ __('messages.booking.remove') }}</button>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <x-form.input :disabled="$locked" name="firstname" bind="`passengers[${index}][firstname]`" :label="__('messages.booking.firstname')"
-                    :placeholder="__('messages.booking.firstname_placeholder')" :rules="['max' => 100]" :required="true" x-model="passenger.firstname" />
+                <x-form.input :disabled="$locked" name="firstname" bind="`passengers[${index}][firstname]`"
+                    :label="__('messages.booking.firstname')" :placeholder="__('messages.booking.firstname_placeholder')" :rules="['max' => 100]" :required="true"
+                    x-model="passenger.firstname" />
 
-                <x-form.input :disabled="$locked" name="lastname" bind="`passengers[${index}][lastname]`" :label="__('messages.booking.lastname')"
-                    :placeholder="__('messages.booking.lastname_placeholder')" :rules="['max' => 100]" :required="true" x-model="passenger.lastname" />
+                <x-form.input :disabled="$locked" name="lastname" bind="`passengers[${index}][lastname]`"
+                    :label="__('messages.booking.lastname')" :placeholder="__('messages.booking.lastname_placeholder')" :rules="['max' => 100]" :required="true"
+                    x-model="passenger.lastname" />
 
-                <x-form.input :disabled="$locked" name="birth_date" bind="`passengers[${index}][birth_date]`" type="date"
-                    :label="__('messages.booking.birth_date')" :rules="['before_today' => true]" :required="true" max="{{ now()->subDay()->toDateString() }}"
-                    x-model="passenger.birth_date" />
+                <x-form.input :disabled="$locked" name="birth_date" bind="`passengers[${index}][birth_date]`"
+                    type="date" :label="__('messages.booking.birth_date')" :rules="['before_today' => true]" :required="true"
+                    max="{{ now()->subDay()->toDateString() }}" x-model="passenger.birth_date" />
 
-                <x-form.select :disabled="$locked" name="gender" bind="`passengers[${index}][gender]`" :label="__('messages.booking.gender')"
-                    :placeholder="__('messages.booking.gender_placeholder')" :rules="['in' => array_column(collect($genders)->all(), 'value')]" :required="true" x-model="passenger.gender">
+                <x-form.select :disabled="$locked" name="gender" bind="`passengers[${index}][gender]`"
+                    :label="__('messages.booking.gender')" :placeholder="__('messages.booking.gender_placeholder')" :rules="['in' => array_column(collect($genders)->all(), 'value')]" :required="true"
+                    x-model="passenger.gender">
                     @foreach ($genders as $gender)
                         <option value="{{ $gender['value'] }}">{{ $gender['label'] }}</option>
                     @endforeach
                 </x-form.select>
 
-                <x-form.input :disabled="$locked" name="id_number" bind="`passengers[${index}][id_number]`" :label="__('messages.booking.id_number')"
-                    :placeholder="__('messages.booking.id_number_placeholder')" :rules="['max' => 50]" :required="true" x-model="passenger.id_number" />
+                <x-form.input :disabled="$locked" name="id_number" bind="`passengers[${index}][id_number]`"
+                    :label="__('messages.booking.id_number')" :placeholder="__('messages.booking.id_number_placeholder')" :rules="['max' => 50]" :required="true"
+                    x-model="passenger.id_number" />
 
-                <x-form.input :disabled="$locked" name="phone" bind="`passengers[${index}][phone]`" type="tel" :label="__('messages.booking.phone')"
-                    :placeholder="__('messages.booking.phone_placeholder')" :rules="['phone_format' => true, 'min' => 7, 'max' => 16]" x-model="passenger.phone" />
+                <x-form.input :disabled="$locked" name="phone" bind="`passengers[${index}][phone]`" type="tel"
+                    :label="__('messages.booking.phone')" :placeholder="__('messages.booking.phone_placeholder')" :rules="['phone_format' => true, 'min' => 7, 'max' => 16]" x-model="passenger.phone" />
 
                 <div class="space-y-1.5 md:col-span-2">
                     <span class="label">{{ __('messages.booking.selected_seat') }} <span
@@ -232,8 +246,8 @@
                         <span x-show="!passenger.seat_id"
                             class="text-sm text-muted">{{ __('messages.booking.no_seat_selected') }}</span>
                     </div>
-                    <x-form.input :disabled="$locked" name="seat_id" bind="`passengers[${index}][seat_id]`" type="hidden"
-                        :rules="['distinct' => true]" :required="true" x-model="passenger.seat_id" />
+                    <x-form.input :disabled="$locked" name="seat_id" bind="`passengers[${index}][seat_id]`"
+                        type="hidden" :rules="['distinct' => true]" :required="true" x-model="passenger.seat_id" />
                 </div>
             </div>
         </div>
@@ -300,8 +314,7 @@
                 <p class="mb-3 text-xs text-muted"
                     x-text="activePassengerIndex === null ? @js(__('messages.booking.no_passenger_assigning')) : @js(__('messages.booking.click_seat_to_assign'))">
                 </p><template x-for="(passenger,index) in passengers" :key="index"><button type="button"
-                        @click="selectPassenger(index)"
-                        :disabled="locked"
+                        @click="selectPassenger(index)" :disabled="locked"
                         :class="activePassengerIndex === index ? 'border-blue-950 bg-blue-50' :
                             'border-transparent hover:bg-surface-muted'"
                         class="flex w-full items-center justify-between rounded-lg border-b border-line px-2 py-3 text-left text-sm last:border-0"><span><span
