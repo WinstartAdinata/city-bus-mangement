@@ -36,8 +36,8 @@ class StoreFleetRequest extends BaseRequest
 
             'seats' => ['required', 'array', 'min:1'],
             'seats.*.seat_code' => ['required', 'string', 'max:25', 'distinct'],
-            'seats.*.row_number' => ['required', 'integer', 'min:1'],
-            'seats.*.column_number' => ['required', 'integer', 'min:1'],
+            'seats.*.row_number' => ['required', 'integer', 'min:1', 'max:' . config('cbm.seat_grid.max_rows')],
+            'seats.*.column_number' => ['required', 'integer', 'min:1', 'max:' . config('cbm.seat_grid.max_columns')],
             'seats.*.deck' => ['required', Rule::in(SeatDeck::values())],
             'seats.*.seat_class_id' => ['required', 'integer', Rule::exists('seat_classes', 'id')],
         ];

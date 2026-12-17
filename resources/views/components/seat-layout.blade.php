@@ -13,7 +13,8 @@
         ->values(),
 ),
     @js(old('seats', $initialSeats)),
-    @js(__('messages.validation'))
+    @js(__('messages.validation')),
+    @js(config('cbm.seat_grid'))
 )" @bus-type-changed.window="handleBusTypeChange($event.detail)"
     @validate-seat-layout.window="validateSeatLayout()" class="space-y-6">
     {{-- Header --}}
@@ -93,11 +94,16 @@
 
     {{-- Grid Dimensions --}}
     <div class="grid grid-cols-2 gap-4 sm:max-w-md">
-        <x-form.input name="seat_grid_rows" :label="__('messages.seat_layout.rows')" type="number" min="1" :submit="false"
-            x-model.number="rows" @input="updateDimensions()" />
+        <x-form.input name="seat_grid_rows" :label="__('messages.seat_layout.rows')" type="number" x-bind:min="minRows()"
+            x-bind:max="maxRows()" :submit="false" x-model.number="rows" @change="updateDimensions($event)" />
 
-        <x-form.input name="seat_grid_columns" :label="__('messages.seat_layout.columns')" type="number" min="1" :submit="false"
-            x-model.number="columns" @input="updateDimensions()" />
+        <x-form.input name="seat_grid_columns" :label="__('messages.seat_layout.columns')" type="number" x-bind:min="minColumns()"
+            x-bind:max="maxColumns()" :submit="false" x-model.number="columns"
+            @change="updateDimensions($event)" />
+
+        <p class="col-span-2 text-xs text-muted">
+            {{ __('messages.seat_layout.grid_hint', ['rows' => config('cbm.seat_grid.max_rows'), 'columns' => config('cbm.seat_grid.max_columns')]) }}
+        </p>
     </div>
 
     {{-- Seat Layout and Configuration --}}
@@ -228,9 +234,14 @@
 
 <script>
     document.addEventListener('alpine:init', () => {
-        Alpine.data('seatLayout', (seatClasses, oldSeats = [], messages = {}) => ({
+        Alpine.data('seatLayout', (seatClasses, oldSeats = [], messages = {}, limits = {}) => ({
             seatClasses,
             messages,
+
+            gridLimits: {
+                rows: Number(limits.max_rows) || 20,
+                columns: Number(limits.max_columns) || 10,
+            },
 
             lowerCapacity: 0,
             upperCapacity: 0,
@@ -264,6 +275,9 @@
                         'lower' :
                         'upper';
                 }
+
+                this.fitGridToSeats('lower');
+                this.fitGridToSeats('upper');
             },
 
             get rows() {
@@ -271,7 +285,9 @@
             },
 
             set rows(value) {
-                this.deckLayouts[this.activeDeck].rows = Number(value);
+                const layout = this.deckLayouts[this.activeDeck];
+
+                layout.rows = this.sanitizeSize(value, layout.rows, this.maxRows());
             },
 
             get columns() {
@@ -279,7 +295,56 @@
             },
 
             set columns(value) {
-                this.deckLayouts[this.activeDeck].columns = Number(value);
+                const layout = this.deckLayouts[this.activeDeck];
+
+                layout.columns = this.sanitizeSize(value, layout.columns, this.maxColumns());
+            },
+
+            // ---- Batas ukuran grid -------------------------------------------------
+            clamp(value, min, max) {
+                return Math.min(Math.max(value, min), max);
+            },
+
+            // Saat mengetik: kosong/bukan angka dibiarkan (nilai lama dipertahankan),
+            // angka dibatasi 1..max supaya grid tidak pernah dirender terlalu besar.
+            sanitizeSize(value, current, max) {
+                const number = Math.trunc(Number(value));
+
+                if (value === '' || value === null || !Number.isFinite(number)) return current;
+
+                return this.clamp(number, 1, max);
+            },
+
+            // Posisi baris/kolom terjauh dari kursi yang sudah ada pada dek tersebut.
+            seatExtent(deck, field) {
+                return this.seats
+                    .filter(seat => seat.deck === deck)
+                    .reduce((max, seat) => Math.max(max, seat[field]), 0);
+            },
+
+            // Grid tidak boleh lebih kecil dari kursi terjauh (jika tidak, kursi "hilang" dari tampilan).
+            minRows(deck = this.activeDeck) {
+                return Math.max(1, this.seatExtent(deck, 'row_number'));
+            },
+
+            minColumns(deck = this.activeDeck) {
+                return Math.max(1, this.seatExtent(deck, 'column_number'));
+            },
+
+            // Batas atas dari config; tidak pernah lebih kecil dari kursi yang sudah ada.
+            maxRows(deck = this.activeDeck) {
+                return Math.max(this.gridLimits.rows, this.minRows(deck));
+            },
+
+            maxColumns(deck = this.activeDeck) {
+                return Math.max(this.gridLimits.columns, this.minColumns(deck));
+            },
+
+            fitGridToSeats(deck) {
+                const layout = this.deckLayouts[deck];
+
+                layout.rows = Math.max(layout.rows, this.minRows(deck));
+                layout.columns = Math.max(layout.columns, this.minColumns(deck));
             },
 
             isDoubleDecker() {
@@ -433,20 +498,27 @@
                 const capacity = this.getCapacity(deck);
                 const layout = this.deckLayouts[deck];
 
-                const existingRows = this.seats
-                    .filter(seat => seat.deck === deck)
-                    .reduce((max, seat) => Math.max(max, seat.row_number), 0);
-
-                layout.rows = Math.max(
-                    1,
+                layout.columns = this.clamp(layout.columns, this.minColumns(deck), this.maxColumns(
+                    deck));
+                layout.rows = this.clamp(
                     Math.ceil(capacity / layout.columns),
-                    existingRows
+                    this.minRows(deck),
+                    this.maxRows(deck)
                 );
             },
 
-            updateDimensions() {
-                this.rows = Math.max(1, Number(this.rows) || 1);
-                this.columns = Math.max(1, Number(this.columns) || 1);
+            // Dipanggil saat input dimensi selesai diubah (event change/blur).
+            updateDimensions(event = null) {
+                const layout = this.deckLayouts[this.activeDeck];
+
+                layout.rows = this.clamp(layout.rows, this.minRows(), this.maxRows());
+                layout.columns = this.clamp(layout.columns, this.minColumns(), this.maxColumns());
+
+                // Tampilkan nilai akhir di kolom input (mis. dikosongkan, atau lebih kecil dari kursi terjauh).
+                if (event?.target) {
+                    event.target.value = event.target.id === 'seat_grid_columns' ? layout.columns :
+                        layout.rows;
+                }
             },
 
             validateSeatLayout() {
